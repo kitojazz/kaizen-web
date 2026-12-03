@@ -4,6 +4,7 @@ import { getPool, toIso } from "@/lib/db";
 import type {
   BlogPost,
   Brand,
+  CompanyAudience,
   Content,
   Faq,
   Hero,
@@ -17,6 +18,11 @@ import type {
 } from "@/lib/types";
 
 type Row = RowDataPacket;
+
+export const COMPANY_AUDIENCES: { id: CompanyAudience; label: string }[] = [
+  { id: "elaboradores", label: "Elaboradores" },
+  { id: "importadores", label: "Importadores" },
+];
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   contactEmail: "rodrigo@kaizen.com.uy",
@@ -36,6 +42,57 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   contactAddressUrl:
     "https://www.google.com/maps/search/?api=1&query=Av.%20Gral.%20Paz%201481%2C%20Montevideo%2C%20Uruguay",
   contactEmailProposed: "info@kaizen.com.uy",
+  homePriorityTitle: "Habilitaciones, registros y dirección técnica.",
+  homePriorityNote:
+    "Los tres servicios que más nos piden, con ficha propia y acompañamiento de principio a fin.",
+  homeServicesTitle: "Respaldo técnico para cada etapa.",
+  homeServicesIntro:
+    "Soluciones para el producto, la operación y el cumplimiento de su empresa. Busque por trámite, producto o necesidad.",
+  homeProcessTitle: "Tres pasos, sin vueltas.",
+  homeProcessStep1Title: "Diagnóstico",
+  homeProcessStep1Text:
+    "Relevamos su situación y definimos los requisitos, prioridades y alcance del trabajo.",
+  homeProcessStep2Title: "Implementación",
+  homeProcessStep2Text:
+    "Desarrollamos las soluciones técnicas, la documentación y las gestiones acordadas.",
+  homeProcessStep3Title: "Seguimiento",
+  homeProcessStep3Text:
+    "Acompañamos la operación, las observaciones y la actualización de sus obligaciones.",
+  homeAboutTitle: "El equipo detrás de Kaizen.",
+  homeAboutParagraph:
+    "Trabajamos con industrias, elaboradores, importadores y distribuidores de alimentos. Integramos el conocimiento del producto con la gestión técnica, documental y regulatoria.",
+  homeTeamTitle: "Quién está detrás de cada proyecto.",
+  homeBlogTitle: "Notas para empezar por lo importante.",
+  homeBlogParagraph:
+    "Información útil para resolver dudas reales sobre habilitaciones, rotulado, importaciones y controles.",
+  homeContactTitle: "¿Hablamos de su producto?",
+  homeContactParagraph:
+    "Cuéntenos en qué etapa está y le respondemos con los próximos pasos.",
+  missionTitle: "Nuestra misión",
+  missionText: "",
+  visionTitle: "Nuestra visión",
+  visionText: "",
+  socialLinkedin: "",
+  socialInstagram: "",
+  socialFacebook: "",
+  servicesPageTitle: "Respaldo técnico para cada etapa.",
+  servicesPageIntro:
+    "Soluciones para el producto, la operación y el cumplimiento de su empresa. Cada servicio tiene su ficha con alcance, entregables y preguntas frecuentes.",
+  servicesSeoTitle: "Servicios de consultoría alimentaria | Kaizen",
+  servicesSeoDescription:
+    "Servicios de ingeniería, calidad, inocuidad, dirección técnica, registros, habilitaciones, rotulado y ambiente para la industria alimentaria.",
+  blogPageTitle: "Notas para empezar por lo importante.",
+  blogPageIntro:
+    "Información útil para resolver dudas reales sobre habilitaciones, rotulado, importaciones y controles.",
+  blogSeoTitle: "Blog | Kaizen",
+  blogSeoDescription:
+    "Notas sobre habilitaciones, rotulado, importaciones, calidad e inocuidad para la industria alimentaria.",
+  faqsTitle: "Preguntas frecuentes",
+  faqsIntro:
+    "Reunimos las dudas que aparecen con más frecuencia. Si su consulta no está aquí, escríbanos y la revisamos con criterio técnico.",
+  faqsSeoTitle: "Preguntas frecuentes | Kaizen",
+  faqsSeoDescription:
+    "Respuestas sobre servicios, habilitaciones, registros, rotulado, calidad e inocuidad para la industria alimentaria.",
 };
 
 export const DEFAULT_SERVICE_CATEGORIES = [
@@ -112,6 +169,16 @@ function toTeamGalleryImage(row: Row): TeamGalleryImage {
   };
 }
 
+function parseAudiences(value: unknown): CompanyAudience[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map(String)
+    .filter(
+      (audience): audience is CompanyAudience =>
+        audience === "elaboradores" || audience === "importadores",
+    );
+}
+
 function toService(row: Row): Service {
   return {
     id: row.id,
@@ -132,6 +199,8 @@ function toService(row: Row): Service {
     ctaLabel: row.cta_label,
     ctaHref: row.cta_href,
     featured: Boolean(row.featured),
+    visible: row.visible === undefined ? true : Boolean(row.visible),
+    audiences: parseAudiences(row.audiences),
     seoTitle: row.seo_title ?? "",
     seoDescription: row.seo_description ?? "",
     order: row.sort_order,
@@ -177,6 +246,73 @@ function toSettings(rows: Row[]): SiteSettings {
       "contact_email_proposed",
       DEFAULT_SETTINGS.contactEmailProposed,
     ),
+    homePriorityTitle: read("home_priority_title", DEFAULT_SETTINGS.homePriorityTitle),
+    homePriorityNote: read("home_priority_note", DEFAULT_SETTINGS.homePriorityNote),
+    homeServicesTitle: read("home_services_title", DEFAULT_SETTINGS.homeServicesTitle),
+    homeServicesIntro: read("home_services_intro", DEFAULT_SETTINGS.homeServicesIntro),
+    homeProcessTitle: read("home_process_title", DEFAULT_SETTINGS.homeProcessTitle),
+    homeProcessStep1Title: read(
+      "home_process_step1_title",
+      DEFAULT_SETTINGS.homeProcessStep1Title,
+    ),
+    homeProcessStep1Text: read(
+      "home_process_step1_text",
+      DEFAULT_SETTINGS.homeProcessStep1Text,
+    ),
+    homeProcessStep2Title: read(
+      "home_process_step2_title",
+      DEFAULT_SETTINGS.homeProcessStep2Title,
+    ),
+    homeProcessStep2Text: read(
+      "home_process_step2_text",
+      DEFAULT_SETTINGS.homeProcessStep2Text,
+    ),
+    homeProcessStep3Title: read(
+      "home_process_step3_title",
+      DEFAULT_SETTINGS.homeProcessStep3Title,
+    ),
+    homeProcessStep3Text: read(
+      "home_process_step3_text",
+      DEFAULT_SETTINGS.homeProcessStep3Text,
+    ),
+    homeAboutTitle: read("home_about_title", DEFAULT_SETTINGS.homeAboutTitle),
+    homeAboutParagraph: read(
+      "home_about_paragraph",
+      DEFAULT_SETTINGS.homeAboutParagraph,
+    ),
+    homeTeamTitle: read("home_team_title", DEFAULT_SETTINGS.homeTeamTitle),
+    homeBlogTitle: read("home_blog_title", DEFAULT_SETTINGS.homeBlogTitle),
+    homeBlogParagraph: read(
+      "home_blog_paragraph",
+      DEFAULT_SETTINGS.homeBlogParagraph,
+    ),
+    homeContactTitle: read("home_contact_title", DEFAULT_SETTINGS.homeContactTitle),
+    homeContactParagraph: read(
+      "home_contact_paragraph",
+      DEFAULT_SETTINGS.homeContactParagraph,
+    ),
+    missionTitle: read("mission_title", DEFAULT_SETTINGS.missionTitle),
+    missionText: read("mission_text", DEFAULT_SETTINGS.missionText),
+    visionTitle: read("vision_title", DEFAULT_SETTINGS.visionTitle),
+    visionText: read("vision_text", DEFAULT_SETTINGS.visionText),
+    socialLinkedin: read("social_linkedin", DEFAULT_SETTINGS.socialLinkedin),
+    socialInstagram: read("social_instagram", DEFAULT_SETTINGS.socialInstagram),
+    socialFacebook: read("social_facebook", DEFAULT_SETTINGS.socialFacebook),
+    servicesPageTitle: read("services_page_title", DEFAULT_SETTINGS.servicesPageTitle),
+    servicesPageIntro: read("services_page_intro", DEFAULT_SETTINGS.servicesPageIntro),
+    servicesSeoTitle: read("services_seo_title", DEFAULT_SETTINGS.servicesSeoTitle),
+    servicesSeoDescription: read(
+      "services_seo_description",
+      DEFAULT_SETTINGS.servicesSeoDescription,
+    ),
+    blogPageTitle: read("blog_page_title", DEFAULT_SETTINGS.blogPageTitle),
+    blogPageIntro: read("blog_page_intro", DEFAULT_SETTINGS.blogPageIntro),
+    blogSeoTitle: read("blog_seo_title", DEFAULT_SETTINGS.blogSeoTitle),
+    blogSeoDescription: read("blog_seo_description", DEFAULT_SETTINGS.blogSeoDescription),
+    faqsTitle: read("faqs_title", DEFAULT_SETTINGS.faqsTitle),
+    faqsIntro: read("faqs_intro", DEFAULT_SETTINGS.faqsIntro),
+    faqsSeoTitle: read("faqs_seo_title", DEFAULT_SETTINGS.faqsSeoTitle),
+    faqsSeoDescription: read("faqs_seo_description", DEFAULT_SETTINGS.faqsSeoDescription),
   };
 }
 
@@ -221,6 +357,7 @@ export async function getContent(): Promise<Content> {
     [galleryRows],
     [postRows],
     [serviceRows],
+    [audienceRows],
     [categoryRows],
     [faqRows],
     [settingRows],
@@ -233,11 +370,22 @@ export async function getContent(): Promise<Content> {
     pool.query<Row[]>("SELECT * FROM team_gallery ORDER BY sort_order, id"),
     pool.query<Row[]>("SELECT * FROM posts ORDER BY published_at DESC, title"),
     pool.query<Row[]>("SELECT * FROM services ORDER BY sort_order, title"),
+    pool.query<Row[]>("SELECT service_id, audience FROM service_audiences"),
     pool.query<Row[]>("SELECT * FROM service_categories ORDER BY sort_order, name"),
     pool.query<Row[]>("SELECT * FROM faqs ORDER BY sort_order, question"),
     pool.query<Row[]>("SELECT * FROM site_settings"),
     pool.query<Row[]>("SELECT * FROM leads ORDER BY created_at DESC"),
   ]);
+
+  const audiencesByService = new Map<string, CompanyAudience[]>();
+  for (const row of audienceRows) {
+    const serviceId = String(row.service_id);
+    const audience = row.audience as CompanyAudience;
+    if (audience !== "elaboradores" && audience !== "importadores") continue;
+    const current = audiencesByService.get(serviceId) ?? [];
+    current.push(audience);
+    audiencesByService.set(serviceId, current);
+  }
 
   const heroRow = heroRows[0];
   const hero: Hero = {
@@ -256,7 +404,9 @@ export async function getContent(): Promise<Content> {
     brands: brandRows.map(toBrand),
     teamGallery: galleryRows.map(toTeamGalleryImage),
     posts: postRows.map(toPost),
-    services: serviceRows.map(toService),
+    services: serviceRows.map((row) =>
+      toService({ ...row, audiences: audiencesByService.get(row.id) ?? [] }),
+    ),
     serviceCategories: categoryRows.map(toServiceCategory),
     faqs: faqRows.map(toFaq),
     settings: toSettings(settingRows),
@@ -344,44 +494,66 @@ export async function deleteTeamGalleryImage(id: string) {
 }
 
 export async function saveService(service: Service) {
-  await getPool().query(
-    `INSERT INTO services (id, slug, category, title, short_description, description, intro, content,
-       highlights, related_service_id, image, image_alt, icon, labels, keywords, cta_label,
-       cta_href, featured, seo_title, seo_description, sort_order)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON DUPLICATE KEY UPDATE slug = VALUES(slug), category = VALUES(category), title = VALUES(title),
-       short_description = VALUES(short_description), description = VALUES(description),
-       intro = VALUES(intro), content = VALUES(content), highlights = VALUES(highlights),
-       related_service_id = VALUES(related_service_id), image = VALUES(image),
-       image_alt = VALUES(image_alt), icon = VALUES(icon), labels = VALUES(labels),
-       keywords = VALUES(keywords), cta_label = VALUES(cta_label),
-       cta_href = VALUES(cta_href), featured = VALUES(featured),
-       seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
-       sort_order = VALUES(sort_order)`,
-    [
+  const connection = await getPool().getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.query(
+      `INSERT INTO services (id, slug, category, title, short_description, description, intro, content,
+         highlights, related_service_id, image, image_alt, icon, labels, keywords, cta_label,
+         cta_href, featured, visible, seo_title, seo_description, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE slug = VALUES(slug), category = VALUES(category), title = VALUES(title),
+         short_description = VALUES(short_description), description = VALUES(description),
+         intro = VALUES(intro), content = VALUES(content), highlights = VALUES(highlights),
+         related_service_id = VALUES(related_service_id), image = VALUES(image),
+         image_alt = VALUES(image_alt), icon = VALUES(icon), labels = VALUES(labels),
+         keywords = VALUES(keywords), cta_label = VALUES(cta_label),
+         cta_href = VALUES(cta_href), featured = VALUES(featured), visible = VALUES(visible),
+         seo_title = VALUES(seo_title), seo_description = VALUES(seo_description),
+         sort_order = VALUES(sort_order)`,
+      [
+        service.id,
+        service.slug,
+        service.category,
+        service.title,
+        service.shortDescription,
+        service.description,
+        service.intro,
+        service.content,
+        JSON.stringify(service.highlights),
+        service.relatedServiceId ?? null,
+        service.image,
+        service.imageAlt,
+        service.icon,
+        JSON.stringify(service.labels),
+        service.keywords,
+        service.ctaLabel,
+        service.ctaHref,
+        service.featured ? 1 : 0,
+        service.visible ? 1 : 0,
+        service.seoTitle,
+        service.seoDescription,
+        service.order,
+      ],
+    );
+
+    await connection.query("DELETE FROM service_audiences WHERE service_id = ?", [
       service.id,
-      service.slug,
-      service.category,
-      service.title,
-      service.shortDescription,
-      service.description,
-      service.intro,
-      service.content,
-      JSON.stringify(service.highlights),
-      service.relatedServiceId ?? null,
-      service.image,
-      service.imageAlt,
-      service.icon,
-      JSON.stringify(service.labels),
-      service.keywords,
-      service.ctaLabel,
-      service.ctaHref,
-      service.featured ? 1 : 0,
-      service.seoTitle,
-      service.seoDescription,
-      service.order,
-    ],
-  );
+    ]);
+    for (const audience of service.audiences) {
+      await connection.query(
+        "INSERT INTO service_audiences (service_id, audience) VALUES (?, ?)",
+        [service.id, audience],
+      );
+    }
+
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 export async function deleteService(id: string) {
@@ -468,6 +640,43 @@ export async function saveSettings(settings: SiteSettings) {
     ["contact_address", settings.contactAddress],
     ["contact_address_url", settings.contactAddressUrl],
     ["contact_email_proposed", settings.contactEmailProposed],
+    ["home_priority_title", settings.homePriorityTitle],
+    ["home_priority_note", settings.homePriorityNote],
+    ["home_services_title", settings.homeServicesTitle],
+    ["home_services_intro", settings.homeServicesIntro],
+    ["home_process_title", settings.homeProcessTitle],
+    ["home_process_step1_title", settings.homeProcessStep1Title],
+    ["home_process_step1_text", settings.homeProcessStep1Text],
+    ["home_process_step2_title", settings.homeProcessStep2Title],
+    ["home_process_step2_text", settings.homeProcessStep2Text],
+    ["home_process_step3_title", settings.homeProcessStep3Title],
+    ["home_process_step3_text", settings.homeProcessStep3Text],
+    ["home_about_title", settings.homeAboutTitle],
+    ["home_about_paragraph", settings.homeAboutParagraph],
+    ["home_team_title", settings.homeTeamTitle],
+    ["home_blog_title", settings.homeBlogTitle],
+    ["home_blog_paragraph", settings.homeBlogParagraph],
+    ["home_contact_title", settings.homeContactTitle],
+    ["home_contact_paragraph", settings.homeContactParagraph],
+    ["mission_title", settings.missionTitle],
+    ["mission_text", settings.missionText],
+    ["vision_title", settings.visionTitle],
+    ["vision_text", settings.visionText],
+    ["social_linkedin", settings.socialLinkedin],
+    ["social_instagram", settings.socialInstagram],
+    ["social_facebook", settings.socialFacebook],
+    ["services_page_title", settings.servicesPageTitle],
+    ["services_page_intro", settings.servicesPageIntro],
+    ["services_seo_title", settings.servicesSeoTitle],
+    ["services_seo_description", settings.servicesSeoDescription],
+    ["blog_page_title", settings.blogPageTitle],
+    ["blog_page_intro", settings.blogPageIntro],
+    ["blog_seo_title", settings.blogSeoTitle],
+    ["blog_seo_description", settings.blogSeoDescription],
+    ["faqs_title", settings.faqsTitle],
+    ["faqs_intro", settings.faqsIntro],
+    ["faqs_seo_title", settings.faqsSeoTitle],
+    ["faqs_seo_description", settings.faqsSeoDescription],
   ];
 
   const connection = await getPool().getConnection();

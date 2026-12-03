@@ -61,6 +61,8 @@ export type ServiceCategory = {
   order: number;
 };
 
+export type CompanyAudience = "elaboradores" | "importadores";
+
 export type Service = {
   id: string;
   slug: string;
@@ -80,6 +82,8 @@ export type Service = {
   ctaLabel: string;
   ctaHref: string;
   featured: boolean;
+  visible: boolean;
+  audiences: CompanyAudience[];
   seoTitle: string;
   seoDescription: string;
   order: number;
@@ -108,6 +112,43 @@ export type SiteSettings = {
   contactAddress: string;
   contactAddressUrl: string;
   contactEmailProposed: string;
+  homePriorityTitle: string;
+  homePriorityNote: string;
+  homeServicesTitle: string;
+  homeServicesIntro: string;
+  homeProcessTitle: string;
+  homeProcessStep1Title: string;
+  homeProcessStep1Text: string;
+  homeProcessStep2Title: string;
+  homeProcessStep2Text: string;
+  homeProcessStep3Title: string;
+  homeProcessStep3Text: string;
+  homeAboutTitle: string;
+  homeAboutParagraph: string;
+  homeTeamTitle: string;
+  homeBlogTitle: string;
+  homeBlogParagraph: string;
+  homeContactTitle: string;
+  homeContactParagraph: string;
+  missionTitle: string;
+  missionText: string;
+  visionTitle: string;
+  visionText: string;
+  socialLinkedin: string;
+  socialInstagram: string;
+  socialFacebook: string;
+  servicesPageTitle: string;
+  servicesPageIntro: string;
+  servicesSeoTitle: string;
+  servicesSeoDescription: string;
+  blogPageTitle: string;
+  blogPageIntro: string;
+  blogSeoTitle: string;
+  blogSeoDescription: string;
+  faqsTitle: string;
+  faqsIntro: string;
+  faqsSeoTitle: string;
+  faqsSeoDescription: string;
 };
 
 export type LeadStatus = "new" | "read";

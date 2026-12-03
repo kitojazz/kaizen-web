@@ -138,10 +138,13 @@ export function searchAll(content: Content, rawQuery: string): SearchResults {
     return { services: [], faqs: [], posts: [], total: 0, query };
   }
 
-  const services = content.services
+  const searchableServices = content.services.filter((service) => service.visible);
+  const visibleServiceIds = new Set(searchableServices.map((service) => service.id));
+  const services = searchableServices
     .map((service) => ({ item: service, score: scoreText(serviceText(service), queryTokens) }))
     .filter((entry) => entry.score > 0);
   const faqs = content.faqs
+    .filter((faq) => !faq.serviceId || visibleServiceIds.has(faq.serviceId))
     .map((faq) => ({ item: faq, score: scoreText(faqText(faq), queryTokens) }))
     .filter((entry) => entry.score > 0);
   const posts = content.posts

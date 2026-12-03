@@ -13,7 +13,12 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { ArrowRight, ExternalLink, Plus, Save } from "@/components/icons";
 import { serviceIconOptions } from "@/components/service-icons";
-import { faqsForService, getContent, sortServices } from "@/lib/content";
+import {
+  COMPANY_AUDIENCES,
+  faqsForService,
+  getContent,
+  sortServices,
+} from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -180,6 +185,40 @@ export default async function AdminServiceDetailPage({
                 />
                 Destacar en la portada
               </label>
+            </div>
+            <div className="flex items-end pb-2">
+              <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                <input
+                  type="checkbox"
+                  name="visible"
+                  defaultChecked={service.visible}
+                  className="h-4 w-4"
+                />
+                Visible en el catálogo
+              </label>
+            </div>
+            <div className="sm:col-span-2">
+              <span className="field-label">Dirigido a</span>
+              <div className="mt-2 flex flex-wrap gap-4">
+                {COMPANY_AUDIENCES.map((audience) => (
+                  <label
+                    key={audience.id}
+                    className="flex items-center gap-2 text-[12px] font-semibold text-ink"
+                  >
+                    <input
+                      type="checkbox"
+                      name="audiences"
+                      value={audience.id}
+                      defaultChecked={service.audiences.includes(audience.id)}
+                      className="h-4 w-4"
+                    />
+                    {audience.label}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-[10px] text-muted">
+                Se usa para los filtros del catálogo. Las páginas ocultas no aparecen en filtros.
+              </p>
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="shortDescription" className="field-label">

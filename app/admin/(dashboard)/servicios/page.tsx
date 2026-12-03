@@ -8,7 +8,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { ArrowRight, ExternalLink, Plus } from "@/components/icons";
 import { getServiceIcon, serviceIconOptions } from "@/components/service-icons";
-import { getContent, sortServices } from "@/lib/content";
+import { COMPANY_AUDIENCES, getContent, sortServices } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -138,6 +138,36 @@ export default async function AdminServicesPage({
                   <input type="checkbox" name="featured" className="h-4 w-4" />
                   Destacar en la portada
                 </label>
+              </div>
+              <div className="flex items-end pb-2">
+                <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    name="visible"
+                    defaultChecked
+                    className="h-4 w-4"
+                  />
+                  Visible en el catálogo
+                </label>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="field-label">Dirigido a</span>
+                <div className="mt-2 flex flex-wrap gap-4">
+                  {COMPANY_AUDIENCES.map((audience) => (
+                    <label
+                      key={audience.id}
+                      className="flex items-center gap-2 text-[12px] font-semibold text-ink"
+                    >
+                      <input
+                        type="checkbox"
+                        name="audiences"
+                        value={audience.id}
+                        className="h-4 w-4"
+                      />
+                      {audience.label}
+                    </label>
+                  ))}
+                </div>
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="shortDescription" className="field-label">
@@ -277,6 +307,23 @@ export default async function AdminServicesPage({
                         Destacado
                       </span>
                     ) : null}
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] ${
+                        service.visible
+                          ? "bg-mist text-blue-text"
+                          : "bg-[#fff3e4] text-[#9a5a00]"
+                      }`}
+                    >
+                      {service.visible ? "Visible" : "Página oculta"}
+                    </span>
+                    {service.audiences.map((audience) => (
+                      <span
+                        key={audience}
+                        className="rounded-full border border-line px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-muted"
+                      >
+                        {COMPANY_AUDIENCES.find((item) => item.id === audience)?.label}
+                      </span>
+                    ))}
                     <span className="rounded-full border border-line px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-muted">
                       {faqCount} {faqCount === 1 ? "pregunta" : "preguntas"}
                     </span>

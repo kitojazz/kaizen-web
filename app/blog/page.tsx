@@ -7,14 +7,17 @@ import { getContent, getPublishedPosts } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Blog | Kaizen",
-  description:
-    "Notas sobre habilitaciones, rotulado, importaciones, calidad e inocuidad para la industria alimentaria.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getContent();
+  return {
+    title: settings.blogSeoTitle,
+    description: settings.blogSeoDescription,
+  };
+}
 
 export default async function BlogIndexPage() {
   const content = await getContent();
+  const { settings } = content;
   const posts = getPublishedPosts(content.posts);
 
   return (
@@ -28,11 +31,10 @@ export default async function BlogIndexPage() {
           <div className="shell">
             <div className="eyebrow">Blog &amp; preguntas frecuentes</div>
             <h1 className="mt-4 max-w-[720px] font-display text-[clamp(42px,6vw,70px)] font-extrabold leading-[0.98] tracking-[-0.05em] text-ink">
-              Notas para empezar por lo importante.
+              {settings.blogPageTitle}
             </h1>
             <p className="mt-5 max-w-[620px] text-[15.5px] leading-7 text-body">
-              Información útil para resolver dudas reales sobre habilitaciones,
-              rotulado, importaciones y controles.
+              {settings.blogPageIntro}
             </p>
           </div>
         </section>

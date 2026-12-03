@@ -16,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: BASE_URL, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE_URL}/servicios`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${BASE_URL}/preguntas-frecuentes`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${BASE_URL}/blog`, changeFrequency: "weekly", priority: 0.6 },
     ...services.map((service) => ({
       url: `${BASE_URL}/servicios/${service.slug}`,

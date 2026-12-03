@@ -19,24 +19,32 @@ const miniServices = [
   {
     title: "Planes de análisis",
     description: "Qué analizar, con qué frecuencia y cómo hacer el seguimiento.",
-    href: "/servicios/calidad",
+    href: "/servicios/planes-de-analisis",
     icon: CalendarCheck,
   },
   {
-    title: "Dirección técnica",
-    description: "Acompañamiento permanente y representación ante organismos.",
-    href: "/servicios/direccion-tecnica",
+    title: "Asesoramiento técnico",
+    description: "Respuestas y acompañamiento puntual sobre producto, proceso o cumplimiento.",
+    href: "/servicios/asesoramiento-tecnico",
     icon: Users,
   },
   {
     title: "Capacitaciones",
     description: "Formación aplicada a los procesos y documentos de su empresa.",
-    href: "/#contacto",
+    href: "/servicios/capacitaciones",
     icon: GraduationCap,
   },
 ];
 
-export default function Services({ services }: { services: Service[] }) {
+export default function Services({
+  services,
+  title = "Respaldo técnico para cada etapa.",
+  intro = "Soluciones para el producto, la operación y el cumplimiento de su empresa. Busque por trámite, producto o necesidad.",
+}: {
+  services: Service[];
+  title?: string;
+  intro?: string;
+}) {
   const [query, setQuery] = useState("");
   const [activeChip, setActiveChip] = useState("");
   const [activeService, setActiveService] = useState(0);
@@ -93,11 +101,10 @@ export default function Services({ services }: { services: Service[] }) {
               id="services-title"
               className="mt-4 font-display text-[clamp(36px,4.4vw,54px)] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink"
             >
-              Respaldo técnico para cada etapa.
+              {title}
             </h2>
             <p className="mt-4 max-w-[560px] text-[15px] leading-7 text-body">
-              Soluciones para el producto, la operación y el cumplimiento de su
-              empresa. Busque por trámite, producto o necesidad.
+              {intro}
             </p>
           </div>
           <Link href="/servicios" className="text-link pb-1">

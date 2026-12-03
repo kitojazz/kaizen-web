@@ -8,10 +8,11 @@ import { ArrowUpRight, Close, Menu, Search } from "./icons";
 
 const links = [
   { href: "/servicios", label: "Servicios" },
-  { href: "/servicios/habilitacion-de-locales", label: "Habilitaciones" },
+  { href: "/servicios/habilitaciones-en-runaev", label: "Habilitaciones" },
   { href: "/servicios/registro-de-productos", label: "Registro de productos" },
+  { href: "/preguntas-frecuentes", label: "Preguntas frecuentes" },
+  { href: "/blog", label: "Blog" },
   { href: "#nosotros", label: "Nosotros" },
-  { href: "#blog", label: "Blog" },
   { href: "#contacto", label: "Contacto" },
 ];
 
@@ -28,11 +29,9 @@ export default function HeaderShell({
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const prefix = pathname === "/" ? "" : "/";
-  const blogHref = pathname === "/" ? "#blog" : "/blog";
 
   const resolveHref = (href: string) => {
     if (href.startsWith("/")) return href;
-    if (href === "#blog") return blogHref;
     return `${prefix}${href}`;
   };
 
@@ -85,7 +84,7 @@ export default function HeaderShell({
         </a>
 
         <nav
-          className="hidden items-center gap-5 justify-self-center lg:flex xl:gap-7"
+          className="hidden items-center gap-5 justify-self-center xl:flex xl:gap-7"
           aria-label="Navegación principal"
         >
           {links.map((link) => (
@@ -112,7 +111,7 @@ export default function HeaderShell({
           </a>
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-blue/40 hover:text-blue-text lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-blue/40 hover:text-blue-text xl:hidden"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={open}
             aria-controls="mobile-navigation"
@@ -130,7 +129,7 @@ export default function HeaderShell({
       {open && (
         <div
           id="mobile-navigation"
-          className="absolute inset-x-0 top-full border-b border-line bg-white px-5 pb-6 pt-3 shadow-[0_24px_50px_-30px_rgba(12,20,34,.5)] lg:hidden"
+          className="absolute inset-x-0 top-full border-b border-line bg-white px-5 pb-6 pt-3 shadow-[0_24px_50px_-30px_rgba(12,20,34,.5)] xl:hidden"
         >
           <nav aria-label="Navegación móvil" className="flex flex-col">
             {links.map((link) => (

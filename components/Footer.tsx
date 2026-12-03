@@ -4,12 +4,6 @@ import { getContent, sortServices } from "@/lib/content";
 import { whatsappHref } from "@/lib/utils";
 import { ArrowRight, Mail, MapPin, WhatsApp } from "./icons";
 
-const SOLUTION_SERVICE_IDS = [
-  "service-habilitacion-locales",
-  "service-registro-productos",
-  "service-ambiente-residuos",
-];
-
 const WHATSAPP_MESSAGE =
   "Hola, quisiera consultar por los servicios de Kaizen.";
 
@@ -17,15 +11,20 @@ export default async function Footer() {
   const year = new Date().getFullYear();
   const { services, settings } = await getContent();
   const serviceLinks = sortServices(services)
+    .filter((service) => service.visible)
     .slice(0, 5)
     .map((service) => ({ label: service.title, href: `/servicios/${service.slug}` }));
-  const solutionLinks = SOLUTION_SERVICE_IDS.flatMap((id) => {
-    const service = services.find((item) => item.id === id);
-    return service
-      ? [{ label: service.title, href: `/servicios/${service.slug}` }]
-      : [];
-  });
-  solutionLinks.push({ label: "Blog & preguntas frecuentes", href: "/blog" });
+  const solutionLinks = [
+    { label: "Para elaboradores", href: "/servicios?audiencia=elaboradores" },
+    { label: "Para importadores", href: "/servicios?audiencia=importadores" },
+    { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
+    { label: "Blog", href: "/blog" },
+  ];
+  const socialLinks = [
+    { label: "LinkedIn", href: settings.socialLinkedin },
+    { label: "Instagram", href: settings.socialInstagram },
+    { label: "Facebook", href: settings.socialFacebook },
+  ].filter((link) => link.href);
   const whatsapp = whatsappHref(settings.whatsappNumber, WHATSAPP_MESSAGE);
 
   return (
@@ -50,6 +49,21 @@ export default async function Footer() {
               Ingeniería de alimentos, calidad y asuntos regulatorios para la
               industria alimentaria.
             </p>
+            {socialLinks.length > 0 ? (
+              <div className="mt-4 flex flex-wrap gap-3">
+                {socialLinks.map((link) => (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-[11px] font-bold text-[#6cc4ff] transition hover:text-white"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
 
           <div>

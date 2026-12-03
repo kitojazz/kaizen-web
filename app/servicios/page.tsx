@@ -15,18 +15,41 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Servicios | Kaizen",
-  description:
-    "Ingeniería de alimentos, calidad, inocuidad, dirección técnica, registros, habilitaciones, rotulado, ambiente y residuos. Soluciones técnicas para cada etapa de su empresa.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { settings } = await getContent();
+  return {
+    title: settings.servicesSeoTitle,
+    description: settings.servicesSeoDescription,
+  };
+}
 
-export default async function ServiciosPage() {
+export default async function ServiciosPage({
+  searchParams,
+}: {
+  searchParams?: { audiencia?: string };
+}) {
   const content = await getContent();
-  const services = sortServices(content.services);
-  const featured = getFeaturedServices(services);
+  const { settings } = content;
+  const services = sortServices(content.services).filter((service) => service.visible);
+  const audience =
+    searchParams?.audiencia === "elaboradores" ||
+    searchParams?.audiencia === "importadores"
+      ? searchParams.audiencia
+      : null;
+  const filteredServices = audience
+    ? services.filter((service) => service.audiences.includes(audience))
+    : services;
+  const featured = getFeaturedServices(services).slice(0, 3);
   const globalFaqs = sortFaqs(content.faqs.filter((faq) => !faq.serviceId));
-  const categories = groupServicesByCategory(services, content.serviceCategories);
+  const categories = groupServicesByCategory(
+    filteredServices,
+    content.serviceCategories,
+  );
+  const audienceFilters = [
+    { id: null, label: "Todos" },
+    { id: "elaboradores", label: "Elaboradores" },
+    { id: "importadores", label: "Importadores" },
+  ] as const;
 
   const faqSchema = {
     "@context": "https://schema.org",
@@ -58,12 +81,10 @@ export default async function ServiciosPage() {
             </nav>
             <div className="eyebrow">Servicios</div>
             <h1 className="mt-4 max-w-[760px] font-display text-[clamp(42px,6vw,70px)] font-extrabold leading-[0.98] tracking-[-0.05em] text-ink">
-              Respaldo técnico para cada etapa.
+              {settings.servicesPageTitle}
             </h1>
             <p className="mt-5 max-w-[640px] text-[15.5px] leading-7 text-body">
-              Soluciones para el producto, la operación y el cumplimiento de su
-              empresa. Cada servicio tiene su ficha con alcance, entregables y
-              preguntas frecuentes.
+              {settings.servicesPageIntro}
             </p>
 
             <form
@@ -149,11 +170,38 @@ export default async function ServiciosPage() {
                 </h2>
               </div>
               <p className="text-[12px] font-semibold text-muted">
-                {services.length} servicios con ficha propia
+                {filteredServices.length} de {services.length} servicios
               </p>
             </div>
 
-            <nav aria-label="Categorías de servicios" className="mt-8 flex flex-wrap gap-2">
+            <div
+              role="group"
+              aria-label="Filtrar servicios por tipo de empresa"
+              className="mt-7 flex flex-wrap gap-2"
+            >
+              {audienceFilters.map((filter) => {
+                const active = audience === filter.id;
+                const href = filter.id
+                  ? `/servicios?audiencia=${filter.id}`
+                  : "/servicios";
+                return (
+                  <Link
+                    key={filter.label}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    className={`rounded-full border px-4 py-2 text-[11.5px] font-bold transition ${
+                      active
+                        ? "border-blue bg-navy text-white"
+                        : "border-line bg-white text-ink hover:border-blue/40 hover:text-blue-text"
+                    }`}
+                  >
+                    {filter.label}
+                  </Link>
+                );
+              })}
+            </div>
+
+            <nav aria-label="Categorías de servicios" className="mt-6 flex flex-wrap gap-2">
               {categories.map((group, index) => (
                 <a
                   key={`nav-${group.category}`}
@@ -164,6 +212,15 @@ export default async function ServiciosPage() {
                 </a>
               ))}
             </nav>
+
+            {categories.length === 0 ? (
+              <div className="mt-10 rounded-[24px] border border-dashed border-line bg-white p-8 text-center text-[13px] text-body">
+                No hay servicios cargados para este filtro.{" "}
+                <Link href="/servicios" className="font-bold text-blue-text">
+                  Ver todos
+                </Link>
+              </div>
+            ) : null}
 
             <div className="mt-10 space-y-12">
               {categories.map((group, index) => (
@@ -248,11 +305,10 @@ export default async function ServiciosPage() {
           <div className="shell max-w-[900px]">
             <div className="eyebrow">Preguntas frecuentes</div>
             <h2 className="mt-4 font-display text-[clamp(30px,4vw,44px)] font-extrabold leading-[1.04] tracking-[-0.045em] text-ink">
-              Dudas que aparecen siempre.
+              {settings.faqsTitle}
             </h2>
             <p className="mt-4 max-w-[620px] text-[14.5px] leading-7 text-body">
-              Si su consulta no está aquí, escríbanos y la revisamos con
-              criterio técnico.
+              {settings.faqsIntro}
             </p>
 
             <div className="navy-surface mt-8 divide-y divide-white/10">

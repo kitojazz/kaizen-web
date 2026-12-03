@@ -10,6 +10,8 @@ import {
   validateCredentials,
 } from "@/lib/auth";
 import {
+  COMPANY_AUDIENCES,
+  DEFAULT_SETTINGS,
   deleteBrand as removeBrand,
   deleteFaq as removeFaq,
   deleteLead as removeLead,
@@ -38,6 +40,7 @@ import { slugify } from "@/lib/utils";
 import type {
   BlogPost,
   Brand,
+  CompanyAudience,
   HeroSupportImage,
   Service,
   ServiceCategory,
@@ -88,6 +91,20 @@ function safeHref(value: string) {
     return href;
   }
   return "#contacto";
+}
+
+function parseAudiences(data: FormData): CompanyAudience[] {
+  const valid = new Set(COMPANY_AUDIENCES.map((audience) => audience.id));
+  return data
+    .getAll("audiences")
+    .map(String)
+    .filter((audience): audience is CompanyAudience =>
+      valid.has(audience as CompanyAudience),
+    );
+}
+
+function setting(data: FormData, key: keyof typeof DEFAULT_SETTINGS) {
+  return text(data, key) || DEFAULT_SETTINGS[key];
 }
 
 function parseHighlights(value: string): ServiceHighlight[] {
@@ -578,6 +595,8 @@ export async function createService(data: FormData) {
       ctaLabel: text(data, "ctaLabel") || "Consultar",
       ctaHref: safeHref(text(data, "ctaHref") || "#contacto"),
       featured: data.get("featured") === "on",
+      visible: data.get("visible") === "on",
+      audiences: parseAudiences(data),
       seoTitle: text(data, "seoTitle"),
       seoDescription: text(data, "seoDescription"),
       order: numberValue(data, "order", 99),
@@ -647,6 +666,8 @@ export async function updateService(data: FormData) {
       ctaLabel: text(data, "ctaLabel") || "Consultar",
       ctaHref: safeHref(text(data, "ctaHref") || "#contacto"),
       featured: data.get("featured") === "on",
+      visible: data.get("visible") === "on",
+      audiences: parseAudiences(data),
       seoTitle: text(data, "seoTitle"),
       seoDescription: text(data, "seoDescription"),
       order: numberValue(data, "order", existing.order),
@@ -823,6 +844,43 @@ export async function updateSettings(data: FormData) {
           "https://www.google.com/maps/search/?api=1&query=Av.%20Gral.%20Paz%201481%2C%20Montevideo%2C%20Uruguay",
       ),
       contactEmailProposed: text(data, "contactEmailProposed"),
+      homePriorityTitle: setting(data, "homePriorityTitle"),
+      homePriorityNote: setting(data, "homePriorityNote"),
+      homeServicesTitle: setting(data, "homeServicesTitle"),
+      homeServicesIntro: setting(data, "homeServicesIntro"),
+      homeProcessTitle: setting(data, "homeProcessTitle"),
+      homeProcessStep1Title: setting(data, "homeProcessStep1Title"),
+      homeProcessStep1Text: setting(data, "homeProcessStep1Text"),
+      homeProcessStep2Title: setting(data, "homeProcessStep2Title"),
+      homeProcessStep2Text: setting(data, "homeProcessStep2Text"),
+      homeProcessStep3Title: setting(data, "homeProcessStep3Title"),
+      homeProcessStep3Text: setting(data, "homeProcessStep3Text"),
+      homeAboutTitle: setting(data, "homeAboutTitle"),
+      homeAboutParagraph: setting(data, "homeAboutParagraph"),
+      homeTeamTitle: setting(data, "homeTeamTitle"),
+      homeBlogTitle: setting(data, "homeBlogTitle"),
+      homeBlogParagraph: setting(data, "homeBlogParagraph"),
+      homeContactTitle: setting(data, "homeContactTitle"),
+      homeContactParagraph: setting(data, "homeContactParagraph"),
+      missionTitle: setting(data, "missionTitle"),
+      missionText: text(data, "missionText"),
+      visionTitle: setting(data, "visionTitle"),
+      visionText: text(data, "visionText"),
+      socialLinkedin: text(data, "socialLinkedin"),
+      socialInstagram: text(data, "socialInstagram"),
+      socialFacebook: text(data, "socialFacebook"),
+      servicesPageTitle: setting(data, "servicesPageTitle"),
+      servicesPageIntro: setting(data, "servicesPageIntro"),
+      servicesSeoTitle: setting(data, "servicesSeoTitle"),
+      servicesSeoDescription: setting(data, "servicesSeoDescription"),
+      blogPageTitle: setting(data, "blogPageTitle"),
+      blogPageIntro: setting(data, "blogPageIntro"),
+      blogSeoTitle: setting(data, "blogSeoTitle"),
+      blogSeoDescription: setting(data, "blogSeoDescription"),
+      faqsTitle: setting(data, "faqsTitle"),
+      faqsIntro: setting(data, "faqsIntro"),
+      faqsSeoTitle: setting(data, "faqsSeoTitle"),
+      faqsSeoDescription: setting(data, "faqsSeoDescription"),
     });
   } catch (caught) {
     error = errorMessage(caught);

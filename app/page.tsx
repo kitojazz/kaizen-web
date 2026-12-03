@@ -39,24 +39,6 @@ const SITE_CANONICAL = `${SITE_URL}/`;
 const WHATSAPP_MESSAGE =
   "Hola, quisiera consultar por los servicios de Kaizen.";
 
-const steps = [
-  {
-    title: "Diagnóstico",
-    description:
-      "Relevamos su situación y definimos los requisitos, prioridades y alcance del trabajo.",
-  },
-  {
-    title: "Implementación",
-    description:
-      "Desarrollamos las soluciones técnicas, la documentación y las gestiones acordadas.",
-  },
-  {
-    title: "Seguimiento",
-    description:
-      "Acompañamos la operación, las observaciones y la actualización de sus obligaciones.",
-  },
-];
-
 export async function generateMetadata(): Promise<Metadata> {
   const { settings } = await getContent();
 
@@ -81,7 +63,8 @@ export default async function Home() {
   const { hero, settings } = content;
   const team = sortTeam(content.team);
   const services = sortServices(content.services);
-  const featured = getFeaturedServices(services);
+  const visibleServices = services.filter((service) => service.visible);
+  const featured = getFeaturedServices(visibleServices).slice(0, 3);
   const brands = sortBrands(content.brands);
   const gallery = sortTeamGallery(content.teamGallery);
   const posts = getPublishedPosts(content.posts);
@@ -105,7 +88,7 @@ export default async function Home() {
           image: image.image,
           alt: image.alt,
         }));
-  const serviceOptions = [...services.map((service) => service.title), "Otro"];
+  const serviceOptions = [...visibleServices.map((service) => service.title), "Otro"];
   const whatsapp = whatsappHref(settings.whatsappNumber, WHATSAPP_MESSAGE);
 
   const contactItems = [
@@ -239,7 +222,7 @@ export default async function Home() {
                         </span>
                       </div>
                       <p className="mt-5 font-display text-[24px] font-extrabold leading-[1.18] tracking-[-0.03em] text-white xl:text-[26px]">
-                        Habilitaciones, registros y dirección técnica.
+                        {settings.homePriorityTitle}
                       </p>
                       <div className="mt-6 space-y-3">
                         {featured.map((service, index) => (
@@ -313,73 +296,11 @@ export default async function Home() {
 
         <TrustBand brands={brands} title={settings.trustTitle} />
 
-        <Services services={services} />
-
-        <section
-          id="prioritarios"
-          aria-labelledby="priority-title"
-          className="relative isolate overflow-hidden bg-pale py-16 lg:py-20"
-        >
-          <div
-            className="pointer-events-none absolute -right-40 -top-40 h-[540px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(8,117,233,.14),transparent_68%)]"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.16] [background-image:linear-gradient(rgba(11,20,34,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(11,20,34,.05)_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(circle_at_82%_0%,#000,transparent_62%)]"
-            aria-hidden="true"
-          />
-          <div className="shell relative">
-            <div className="max-w-[720px]">
-              <div className="eyebrow">Servicios prioritarios</div>
-              <h2
-                id="priority-title"
-                className="mt-4 font-display text-[clamp(34px,4.2vw,52px)] font-extrabold leading-[1.04] tracking-[-0.045em] text-ink"
-              >
-                Habilitaciones, registros y dirección técnica.
-              </h2>
-              <p className="mt-4 max-w-[620px] text-[15px] leading-7 text-body">
-                Los tres servicios que más nos piden, con ficha propia y
-                acompañamiento de principio a fin.
-              </p>
-            </div>
-
-            <div className="mt-9 grid gap-3.5 md:grid-cols-3">
-              {featured.map((service) => {
-                const Icon = getServiceIcon(service.icon);
-                return (
-                  <article
-                    key={service.id}
-                    className="navy-surface navy-card group relative flex flex-col gap-2 p-6"
-                  >
-                    <Icon className="h-7 w-7 text-celeste" />
-                    <ArrowRight className="absolute right-5 top-5 h-[18px] w-[18px] text-celeste opacity-70 transition group-hover:translate-x-1 group-hover:opacity-100" />
-                    <h3 className="mt-2 font-display text-[20px] font-extrabold leading-6 tracking-[-0.025em] text-white">
-                      {service.title}
-                    </h3>
-                    <p className="text-[12.5px] leading-5 text-navy-soft">
-                      {service.shortDescription}
-                    </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <Link
-                        href={`/servicios/${service.slug}`}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-celeste transition hover:text-white"
-                      >
-                        Conocer más
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                      <Link
-                        href="/#contacto"
-                        className="text-[11px] font-semibold text-navy-soft underline decoration-white/25 underline-offset-4 transition hover:text-white"
-                      >
-                        Solicitar asesoramiento
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <Services
+          services={visibleServices}
+          title={settings.homeServicesTitle}
+          intro={settings.homeServicesIntro}
+        />
 
         <section
           id="proceso"
@@ -393,12 +314,25 @@ export default async function Home() {
                 id="process-title"
                 className="mt-4 font-display text-[clamp(36px,4.4vw,54px)] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink"
               >
-                Tres pasos, sin vueltas.
+                {settings.homeProcessTitle}
               </h2>
             </div>
 
             <div className="mt-10 grid auto-rows-fr gap-4 md:grid-cols-3">
-              {steps.map((step, index) => (
+              {[
+                {
+                  title: settings.homeProcessStep1Title,
+                  description: settings.homeProcessStep1Text,
+                },
+                {
+                  title: settings.homeProcessStep2Title,
+                  description: settings.homeProcessStep2Text,
+                },
+                {
+                  title: settings.homeProcessStep3Title,
+                  description: settings.homeProcessStep3Text,
+                },
+              ].map((step, index) => (
                 <article
                   key={step.title}
                   className="navy-surface navy-card group flex h-full min-h-[220px] flex-col p-6 sm:p-7"
@@ -434,13 +368,35 @@ export default async function Home() {
                   id="about-title"
                   className="mt-4 max-w-[560px] font-display text-[clamp(36px,4.4vw,54px)] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink"
                 >
-                  El equipo detrás de Kaizen.
+                  {settings.homeAboutTitle}
                 </h2>
                 <p className="mt-5 max-w-[540px] text-[15px] leading-7 text-body">
-                  Trabajamos con industrias, elaboradores, importadores y
-                  distribuidores de alimentos. Integramos el conocimiento del
-                  producto con la gestión técnica, documental y regulatoria.
+                  {settings.homeAboutParagraph}
                 </p>
+                {settings.missionText || settings.visionText ? (
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {settings.missionText ? (
+                      <div className="rounded-2xl border border-line bg-white p-4">
+                        <p className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-blue-text">
+                          {settings.missionTitle}
+                        </p>
+                        <p className="mt-2 text-[12.5px] leading-5 text-body">
+                          {settings.missionText}
+                        </p>
+                      </div>
+                    ) : null}
+                    {settings.visionText ? (
+                      <div className="rounded-2xl border border-line bg-white p-4">
+                        <p className="text-[9.5px] font-extrabold uppercase tracking-[0.14em] text-blue-text">
+                          {settings.visionTitle}
+                        </p>
+                        <p className="mt-2 text-[12.5px] leading-5 text-body">
+                          {settings.visionText}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
                 <ul className="mt-6 flex flex-wrap gap-2" aria-label="Áreas de trabajo">
                   {["Producto", "Proceso", "Cumplimiento"].map((tag) => (
                     <li
@@ -467,7 +423,7 @@ export default async function Home() {
                     Las personas
                   </p>
                   <h3 className="mt-2 font-display text-[clamp(24px,3vw,34px)] font-extrabold tracking-[-0.04em] text-ink">
-                    Quién está detrás de cada proyecto.
+                    {settings.homeTeamTitle}
                   </h3>
                 </div>
                 <a href="#contacto" className="text-link pb-1">
@@ -493,14 +449,13 @@ export default async function Home() {
                   id="blog-title"
                   className="mt-4 font-display text-[clamp(36px,4.4vw,54px)] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink"
                 >
-                  Notas para empezar por lo importante.
+                  {settings.homeBlogTitle}
                 </h2>
                 <p className="mt-4 max-w-[560px] text-[15px] leading-7 text-body">
-                  Información útil para resolver dudas reales sobre
-                  habilitaciones, rotulado, importaciones y controles.
+                  {settings.homeBlogParagraph}
                 </p>
               </div>
-              <Link href="/servicios#preguntas" className="text-link pb-1">
+              <Link href="/preguntas-frecuentes" className="text-link pb-1">
                 Ver preguntas frecuentes
                 <ArrowRight />
               </Link>
@@ -524,11 +479,10 @@ export default async function Home() {
                     id="contact-title"
                     className="mt-4 max-w-[430px] font-display text-[clamp(36px,4.4vw,52px)] font-extrabold leading-[1.02] tracking-[-0.045em] text-white"
                   >
-                    ¿Hablamos de su producto?
+                    {settings.homeContactTitle}
                   </h2>
                   <p className="mt-4 max-w-[430px] text-[14.5px] leading-7 text-navy-soft">
-                    Cuéntenos en qué etapa está y le respondemos con los
-                    próximos pasos.
+                    {settings.homeContactParagraph}
                   </p>
 
                   <div className="mt-7 flex flex-col gap-2.5">

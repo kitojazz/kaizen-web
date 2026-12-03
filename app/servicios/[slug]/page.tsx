@@ -61,7 +61,10 @@ export default async function ServicePage({
   const related =
     content.services.find((item) => item.id === service.relatedServiceId) ?? null;
   const others = sortServices(content.services)
-    .filter((item) => item.id !== service.id && item.id !== related?.id)
+    .filter(
+      (item) =>
+        item.visible && item.id !== service.id && item.id !== related?.id,
+    )
     .slice(0, 3);
   const Icon = getServiceIcon(service.icon);
   const whatsapp = whatsappHref(

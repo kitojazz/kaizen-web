@@ -213,6 +213,422 @@ export default async function AdminSitePage({
               className="field-input resize-y"
             />
           </div>
+
+          <div className="sm:col-span-2 border-t border-line pt-4">
+            <h2 className="font-display text-[17px] font-extrabold tracking-[-0.03em] text-ink">
+              Portada
+            </h2>
+            <p className="mt-1 text-[11px] text-muted">
+              Textos de las secciones de inicio. Si un campo se deja vacío, se usa el texto por defecto.
+            </p>
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homePriorityTitle" className="field-label">
+              Tarjeta del hero: título
+            </label>
+            <input
+              id="homePriorityTitle"
+              name="homePriorityTitle"
+              defaultValue={settings.homePriorityTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homePriorityNote" className="field-label">
+              Tarjeta del hero: texto de apoyo
+            </label>
+            <textarea
+              id="homePriorityNote"
+              name="homePriorityNote"
+              rows={2}
+              defaultValue={settings.homePriorityNote}
+              className="field-input resize-y"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeServicesTitle" className="field-label">
+              Sección servicios: título
+            </label>
+            <input
+              id="homeServicesTitle"
+              name="homeServicesTitle"
+              defaultValue={settings.homeServicesTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeServicesIntro" className="field-label">
+              Sección servicios: introducción
+            </label>
+            <textarea
+              id="homeServicesIntro"
+              name="homeServicesIntro"
+              rows={2}
+              defaultValue={settings.homeServicesIntro}
+              className="field-input resize-y"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeProcessTitle" className="field-label">
+              Sección proceso: título
+            </label>
+            <input
+              id="homeProcessTitle"
+              name="homeProcessTitle"
+              defaultValue={settings.homeProcessTitle}
+              className="field-input"
+            />
+          </div>
+          {[1, 2, 3].map((step) => (
+            <div key={step} className="sm:col-span-2 grid gap-3 rounded-2xl border border-line p-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor={`homeProcessStep${step}Title`} className="field-label">
+                  Paso {step}: título
+                </label>
+                <input
+                  id={`homeProcessStep${step}Title`}
+                  name={`homeProcessStep${step}Title`}
+                  defaultValue={
+                    settings[
+                      `homeProcessStep${step}Title` as keyof typeof settings
+                    ]
+                  }
+                  className="field-input"
+                />
+              </div>
+              <div>
+                <label htmlFor={`homeProcessStep${step}Text`} className="field-label">
+                  Paso {step}: texto
+                </label>
+                <textarea
+                  id={`homeProcessStep${step}Text`}
+                  name={`homeProcessStep${step}Text`}
+                  rows={2}
+                  defaultValue={
+                    settings[
+                      `homeProcessStep${step}Text` as keyof typeof settings
+                    ]
+                  }
+                  className="field-input resize-y"
+                />
+              </div>
+            </div>
+          ))}
+          <div className="sm:col-span-2">
+            <label htmlFor="homeAboutTitle" className="field-label">
+              Sección nosotros: título
+            </label>
+            <input
+              id="homeAboutTitle"
+              name="homeAboutTitle"
+              defaultValue={settings.homeAboutTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeAboutParagraph" className="field-label">
+              Sección nosotros: párrafo
+            </label>
+            <textarea
+              id="homeAboutParagraph"
+              name="homeAboutParagraph"
+              rows={3}
+              defaultValue={settings.homeAboutParagraph}
+              className="field-input resize-y"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeTeamTitle" className="field-label">
+              Sección equipo: título
+            </label>
+            <input
+              id="homeTeamTitle"
+              name="homeTeamTitle"
+              defaultValue={settings.homeTeamTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeBlogTitle" className="field-label">
+              Sección blog: título
+            </label>
+            <input
+              id="homeBlogTitle"
+              name="homeBlogTitle"
+              defaultValue={settings.homeBlogTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeBlogParagraph" className="field-label">
+              Sección blog: introducción
+            </label>
+            <textarea
+              id="homeBlogParagraph"
+              name="homeBlogParagraph"
+              rows={2}
+              defaultValue={settings.homeBlogParagraph}
+              className="field-input resize-y"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeContactTitle" className="field-label">
+              Sección contacto: título
+            </label>
+            <input
+              id="homeContactTitle"
+              name="homeContactTitle"
+              defaultValue={settings.homeContactTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="homeContactParagraph" className="field-label">
+              Sección contacto: párrafo
+            </label>
+            <textarea
+              id="homeContactParagraph"
+              name="homeContactParagraph"
+              rows={2}
+              defaultValue={settings.homeContactParagraph}
+              className="field-input resize-y"
+            />
+          </div>
+
+          <div className="sm:col-span-2 border-t border-line pt-4">
+            <h2 className="font-display text-[17px] font-extrabold tracking-[-0.03em] text-ink">
+              Misión, visión y redes
+            </h2>
+          </div>
+          <div>
+            <label htmlFor="missionTitle" className="field-label">
+              Título de misión
+            </label>
+            <input
+              id="missionTitle"
+              name="missionTitle"
+              defaultValue={settings.missionTitle}
+              className="field-input"
+            />
+          </div>
+          <div>
+            <label htmlFor="visionTitle" className="field-label">
+              Título de visión
+            </label>
+            <input
+              id="visionTitle"
+              name="visionTitle"
+              defaultValue={settings.visionTitle}
+              className="field-input"
+            />
+          </div>
+          <div>
+            <label htmlFor="missionText" className="field-label">
+              Texto de misión
+            </label>
+            <textarea
+              id="missionText"
+              name="missionText"
+              rows={3}
+              defaultValue={settings.missionText}
+              className="field-input resize-y"
+            />
+          </div>
+          <div>
+            <label htmlFor="visionText" className="field-label">
+              Texto de visión
+            </label>
+            <textarea
+              id="visionText"
+              name="visionText"
+              rows={3}
+              defaultValue={settings.visionText}
+              className="field-input resize-y"
+            />
+          </div>
+          <div>
+            <label htmlFor="socialLinkedin" className="field-label">
+              LinkedIn
+            </label>
+            <input
+              id="socialLinkedin"
+              name="socialLinkedin"
+              type="url"
+              defaultValue={settings.socialLinkedin}
+              placeholder="https://..."
+              className="field-input"
+            />
+          </div>
+          <div>
+            <label htmlFor="socialInstagram" className="field-label">
+              Instagram
+            </label>
+            <input
+              id="socialInstagram"
+              name="socialInstagram"
+              type="url"
+              defaultValue={settings.socialInstagram}
+              placeholder="https://..."
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="socialFacebook" className="field-label">
+              Facebook
+            </label>
+            <input
+              id="socialFacebook"
+              name="socialFacebook"
+              type="url"
+              defaultValue={settings.socialFacebook}
+              placeholder="https://..."
+              className="field-input"
+            />
+          </div>
+
+          <div className="sm:col-span-2 border-t border-line pt-4">
+            <h2 className="font-display text-[17px] font-extrabold tracking-[-0.03em] text-ink">
+              Páginas y SEO
+            </h2>
+          </div>
+          <div>
+            <label htmlFor="servicesPageTitle" className="field-label">
+              Servicios: título
+            </label>
+            <input
+              id="servicesPageTitle"
+              name="servicesPageTitle"
+              defaultValue={settings.servicesPageTitle}
+              className="field-input"
+            />
+          </div>
+          <div>
+            <label htmlFor="servicesSeoTitle" className="field-label">
+              Servicios: título SEO
+            </label>
+            <input
+              id="servicesSeoTitle"
+              name="servicesSeoTitle"
+              defaultValue={settings.servicesSeoTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="servicesPageIntro" className="field-label">
+              Servicios: introducción
+            </label>
+            <textarea
+              id="servicesPageIntro"
+              name="servicesPageIntro"
+              rows={2}
+              defaultValue={settings.servicesPageIntro}
+              className="field-input resize-y"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="servicesSeoDescription" className="field-label">
+              Servicios: metadescripción
+            </label>
+            <textarea
+              id="servicesSeoDescription"
+              name="servicesSeoDescription"
+              rows={2}
+              defaultValue={settings.servicesSeoDescription}
+              className="field-input resize-y"
+            />
+          </div>
+          <div>
+            <label htmlFor="blogPageTitle" className="field-label">
+              Blog: título
+            </label>
+            <input
+              id="blogPageTitle"
+              name="blogPageTitle"
+              defaultValue={settings.blogPageTitle}
+              className="field-input"
+            />
+          </div>
+          <div>
+            <label htmlFor="blogSeoTitle" className="field-label">
+              Blog: título SEO
+            </label>
+            <input
+              id="blogSeoTitle"
+              name="blogSeoTitle"
+              defaultValue={settings.blogSeoTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="blogPageIntro" className="field-label">
+              Blog: introducción
+            </label>
+            <textarea
+              id="blogPageIntro"
+              name="blogPageIntro"
+              rows={2}
+              defaultValue={settings.blogPageIntro}
+              className="field-input resize-y"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="blogSeoDescription" className="field-label">
+              Blog: metadescripción
+            </label>
+            <textarea
+              id="blogSeoDescription"
+              name="blogSeoDescription"
+              rows={2}
+              defaultValue={settings.blogSeoDescription}
+              className="field-input resize-y"
+            />
+          </div>
+          <div>
+            <label htmlFor="faqsTitle" className="field-label">
+              Preguntas frecuentes: título
+            </label>
+            <input
+              id="faqsTitle"
+              name="faqsTitle"
+              defaultValue={settings.faqsTitle}
+              className="field-input"
+            />
+          </div>
+          <div>
+            <label htmlFor="faqsSeoTitle" className="field-label">
+              Preguntas frecuentes: título SEO
+            </label>
+            <input
+              id="faqsSeoTitle"
+              name="faqsSeoTitle"
+              defaultValue={settings.faqsSeoTitle}
+              className="field-input"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="faqsIntro" className="field-label">
+              Preguntas frecuentes: introducción
+            </label>
+            <textarea
+              id="faqsIntro"
+              name="faqsIntro"
+              rows={2}
+              defaultValue={settings.faqsIntro}
+              className="field-input resize-y"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="faqsSeoDescription" className="field-label">
+              Preguntas frecuentes: metadescripción
+            </label>
+            <textarea
+              id="faqsSeoDescription"
+              name="faqsSeoDescription"
+              rows={2}
+              defaultValue={settings.faqsSeoDescription}
+              className="field-input resize-y"
+            />
+          </div>
         </div>
         <div className="mt-5 flex justify-end">
           <SubmitButton>
