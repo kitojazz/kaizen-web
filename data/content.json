@@ -767,6 +767,156 @@
       "name": "Zensho",
       "logo": "/images/marcas/logo-zensho.webp",
       "order": 9
+    },
+    {
+      "id": "brand-alambique",
+      "name": "Alambique",
+      "logo": "/images/marcas/logo-alambique.webp",
+      "order": 10
+    },
+    {
+      "id": "brand-boxes",
+      "name": "Boxes",
+      "logo": "/images/marcas/logo-boxes.webp",
+      "order": 11
+    },
+    {
+      "id": "brand-chiripa",
+      "name": "Chiripa",
+      "logo": "/images/marcas/logo-chiripa.webp",
+      "order": 12
+    },
+    {
+      "id": "brand-cupana",
+      "name": "Cupana",
+      "logo": "/images/marcas/logo-cupana.webp",
+      "order": 13
+    },
+    {
+      "id": "brand-da-festino",
+      "name": "Da Festino",
+      "logo": "/images/marcas/logo-da-festino.webp",
+      "order": 14
+    },
+    {
+      "id": "brand-discarvi-canovi",
+      "name": "Discarvi (Canovi)",
+      "logo": "/images/marcas/logo-discarvi-canovi.webp",
+      "order": 15
+    },
+    {
+      "id": "brand-distravi-don-pollo",
+      "name": "Distravi / Don Pollo",
+      "logo": "/images/marcas/logo-distravi-don-pollo.webp",
+      "order": 16
+    },
+    {
+      "id": "brand-ecomarket",
+      "name": "Ecomarket",
+      "logo": "/images/marcas/logo-ecomarket.webp",
+      "order": 17
+    },
+    {
+      "id": "brand-el-arabito",
+      "name": "El Arabito",
+      "logo": "/images/marcas/logo-el-arabito.webp",
+      "order": 18
+    },
+    {
+      "id": "brand-el-paseo",
+      "name": "El Paseo",
+      "logo": "/images/marcas/logo-el-paseo.webp",
+      "order": 19
+    },
+    {
+      "id": "brand-facal",
+      "name": "Facal",
+      "logo": "/images/marcas/logo-facal.webp",
+      "order": 20
+    },
+    {
+      "id": "brand-la-chacra-eticor",
+      "name": "La Chacra (ETICOR)",
+      "logo": "/images/marcas/logo-la-chacra-eticor.webp",
+      "order": 21
+    },
+    {
+      "id": "brand-la-mantequeria",
+      "name": "La Mantequería",
+      "logo": "/images/marcas/logo-la-mantequeria.webp",
+      "order": 22
+    },
+    {
+      "id": "brand-la-neutral",
+      "name": "La Neutral",
+      "logo": "/images/marcas/logo-la-neutral.webp",
+      "order": 23
+    },
+    {
+      "id": "brand-macanudo",
+      "name": "Macanudo",
+      "logo": "/images/marcas/logo-macanudo.webp",
+      "order": 24
+    },
+    {
+      "id": "brand-manzanar",
+      "name": "MANZANAR",
+      "logo": "/images/marcas/logo-manzanar.webp",
+      "order": 25
+    },
+    {
+      "id": "brand-nespresso",
+      "name": "Nespresso",
+      "logo": "/images/marcas/logo-nespresso.webp",
+      "order": 26
+    },
+    {
+      "id": "brand-nestle",
+      "name": "Nestlé",
+      "logo": "/images/marcas/logo-nestle.webp",
+      "order": 27
+    },
+    {
+      "id": "brand-nutacc",
+      "name": "Nutacc",
+      "logo": "/images/marcas/logo-nutacc.webp",
+      "order": 28
+    },
+    {
+      "id": "brand-oakberry",
+      "name": "Oakberry",
+      "logo": "/images/marcas/logo-oakberry.webp",
+      "order": 29
+    },
+    {
+      "id": "brand-pantastico",
+      "name": "Pantástico",
+      "logo": "/images/marcas/logo-pantastico.webp",
+      "order": 30
+    },
+    {
+      "id": "brand-plaza-cafe",
+      "name": "Plaza Café",
+      "logo": "/images/marcas/logo-plaza-cafe.webp",
+      "order": 31
+    },
+    {
+      "id": "brand-sarubbi",
+      "name": "Sarubbi",
+      "logo": "/images/marcas/logo-sarubbi.webp",
+      "order": 32
+    },
+    {
+      "id": "brand-viva-nutricao",
+      "name": "Viva Nutrição",
+      "logo": "/images/marcas/logo-viva-nutricao.webp",
+      "order": 33
+    },
+    {
+      "id": "brand-merieux-nutrisciences",
+      "name": "Mérieux NutriSciences",
+      "logo": "/images/marcas/logo-merieux-nutrisciences.webp",
+      "order": 34
     }
   ],
   "teamGallery": [

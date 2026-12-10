@@ -1,0 +1,28 @@
+-- Agrega marcas del carrusel "Empresas que han confiado en Kaizen" tomadas del
+-- Excel Clientes_Kaizen_con_logos.xlsx. Idempotente: no duplica si ya existen.
+INSERT IGNORE INTO brands (id, name, logo, sort_order) VALUES
+  ('brand-alambique', 'Alambique', '/images/marcas/logo-alambique.webp', 10),
+  ('brand-boxes', 'Boxes', '/images/marcas/logo-boxes.webp', 11),
+  ('brand-chiripa', 'Chiripa', '/images/marcas/logo-chiripa.webp', 12),
+  ('brand-cupana', 'Cupana', '/images/marcas/logo-cupana.webp', 13),
+  ('brand-da-festino', 'Da Festino', '/images/marcas/logo-da-festino.webp', 14),
+  ('brand-discarvi-canovi', 'Discarvi (Canovi)', '/images/marcas/logo-discarvi-canovi.webp', 15),
+  ('brand-distravi-don-pollo', 'Distravi / Don Pollo', '/images/marcas/logo-distravi-don-pollo.webp', 16),
+  ('brand-ecomarket', 'Ecomarket', '/images/marcas/logo-ecomarket.webp', 17),
+  ('brand-el-arabito', 'El Arabito', '/images/marcas/logo-el-arabito.webp', 18),
+  ('brand-el-paseo', 'El Paseo', '/images/marcas/logo-el-paseo.webp', 19),
+  ('brand-facal', 'Facal', '/images/marcas/logo-facal.webp', 20),
+  ('brand-la-chacra-eticor', 'La Chacra (ETICOR)', '/images/marcas/logo-la-chacra-eticor.webp', 21),
+  ('brand-la-mantequeria', 'La Mantequería', '/images/marcas/logo-la-mantequeria.webp', 22),
+  ('brand-la-neutral', 'La Neutral', '/images/marcas/logo-la-neutral.webp', 23),
+  ('brand-macanudo', 'Macanudo', '/images/marcas/logo-macanudo.webp', 24),
+  ('brand-manzanar', 'MANZANAR', '/images/marcas/logo-manzanar.webp', 25),
+  ('brand-nespresso', 'Nespresso', '/images/marcas/logo-nespresso.webp', 26),
+  ('brand-nestle', 'Nestlé', '/images/marcas/logo-nestle.webp', 27),
+  ('brand-nutacc', 'Nutacc', '/images/marcas/logo-nutacc.webp', 28),
+  ('brand-oakberry', 'Oakberry', '/images/marcas/logo-oakberry.webp', 29),
+  ('brand-pantastico', 'Pantástico', '/images/marcas/logo-pantastico.webp', 30),
+  ('brand-plaza-cafe', 'Plaza Café', '/images/marcas/logo-plaza-cafe.webp', 31),
+  ('brand-sarubbi', 'Sarubbi', '/images/marcas/logo-sarubbi.webp', 32),
+  ('brand-viva-nutricao', 'Viva Nutrição', '/images/marcas/logo-viva-nutricao.webp', 33),
+  ('brand-merieux-nutrisciences', 'Mérieux NutriSciences', '/images/marcas/logo-merieux-nutrisciences.webp', 34);
