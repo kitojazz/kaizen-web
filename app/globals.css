@@ -490,9 +490,10 @@ ul {
   .trust-marquee {
     position: relative;
     min-width: 0;
-    overflow: hidden;
-    padding-block: 5px;
-    margin-block: -5px;
+    overflow-x: hidden;
+    overflow-y: visible;
+    padding-block: 10px;
+    margin-block: -10px;
     mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   }
@@ -500,7 +501,7 @@ ul {
   .trust-track {
     display: flex;
     width: max-content;
-    animation: trust-marquee 64s linear infinite;
+    animation: trust-marquee var(--trust-duration, 96s) linear infinite;
     will-change: transform;
   }
 
@@ -513,20 +514,20 @@ ul {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: clamp(36px, 4.5vw, 64px);
-    padding-right: clamp(36px, 4.5vw, 64px);
+    gap: 56px;
+    padding-right: 56px;
   }
 
   .trust-logo {
     position: relative;
     flex: 0 0 auto;
-    width: 162px;
-    height: 48px;
+    width: var(--logo-w, 120px);
+    height: var(--logo-h, 48px);
     transition: transform 0.25s ease;
   }
 
   .trust-logo:hover {
-    transform: scale(1.08);
+    transform: scale(1.06);
   }
 
   .team-panel {
@@ -672,20 +673,22 @@ ul {
   .trust-marquee {
     mask-image: none;
     -webkit-mask-image: none;
+    padding-block: 8px;
+    margin-block: -8px;
   }
 
   .trust-track {
-    animation-duration: 42s;
+    animation-duration: var(--trust-duration-mobile, 68s);
   }
 
   .trust-group {
-    gap: 12px;
-    padding-right: 12px;
+    gap: 36px;
+    padding-right: 36px;
   }
 
   .trust-logo {
-    width: 112px;
-    height: 34px;
+    width: calc(var(--logo-w, 120px) * 0.72);
+    height: calc(var(--logo-h, 48px) * 0.72);
   }
 
   .team-panel {
