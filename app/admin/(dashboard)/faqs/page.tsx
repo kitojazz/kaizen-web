@@ -1,6 +1,7 @@
 import { createFaq, deleteFaq, updateFaq } from "@/app/admin/actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import DeleteButton from "@/components/admin/DeleteButton";
+import FaqCategoryInput from "@/components/admin/FaqCategoryInput";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
@@ -18,6 +19,9 @@ export default async function AdminFaqsPage({
   const services = sortServices(content.services);
   const categories = Array.from(
     new Set(content.faqs.map((faq) => faq.category?.trim()).filter(Boolean)),
+  );
+  const categoryCounts = Object.fromEntries(
+    groups.map(({ category, faqs }) => [category, faqs.length]),
   );
 
   return (
@@ -55,14 +59,15 @@ export default async function AdminFaqsPage({
               <label className="field-label">
                 Categoría / sección <span className="text-blue-text">*</span>
               </label>
-              <input
+              <FaqCategoryInput
                 name="category"
                 required
-                maxLength={120}
                 list="faq-categories"
                 placeholder="Ej. Consultas generales"
                 defaultValue="Consultas generales"
                 className="field-input"
+                counts={categoryCounts}
+                orderInputId="faq-order-new"
               />
               <p className="mt-1.5 text-[10.5px] leading-4 text-muted">
                 Este texto se muestra como título de la sección en la página pública.
@@ -111,10 +116,11 @@ export default async function AdminFaqsPage({
             <div>
               <label className="field-label">Orden</label>
               <input
+                id="faq-order-new"
                 name="order"
                 type="number"
                 min={1}
-                defaultValue={content.faqs.length + 1}
+                defaultValue={(categoryCounts["Consultas generales"] ?? 0) + 1}
                 className="field-input w-28"
               />
             </div>
@@ -173,13 +179,16 @@ export default async function AdminFaqsPage({
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div>
                           <label className="field-label">Categoría / sección</label>
-                          <input
+                          <FaqCategoryInput
                             name="category"
                             required
-                            maxLength={120}
                             list="faq-categories"
                             defaultValue={faq.category}
                             className="field-input"
+                            counts={categoryCounts}
+                            orderInputId={`faq-order-${faq.id}`}
+                            currentCategory={faq.category}
+                            currentOrder={faq.order}
                           />
                         </div>
                         <div>
@@ -222,6 +231,7 @@ export default async function AdminFaqsPage({
                         <div>
                           <label className="field-label">Orden</label>
                           <input
+                            id={`faq-order-${faq.id}`}
                             name="order"
                             type="number"
                             min={1}

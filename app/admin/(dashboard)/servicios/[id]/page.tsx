@@ -8,6 +8,7 @@ import {
 } from "@/app/admin/actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import DeleteButton from "@/components/admin/DeleteButton";
+import FaqCategoryInput from "@/components/admin/FaqCategoryInput";
 import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
@@ -35,6 +36,12 @@ export default async function AdminServiceDetailPage({
 
   const services = sortServices(content.services);
   const faqs = faqsForService(content.faqs, service.id);
+  const categoryCounts = content.faqs.reduce<Record<string, number>>((acc, faq) => {
+    const key = faq.category?.trim();
+    if (!key) return acc;
+    acc[key] = (acc[key] ?? 0) + 1;
+    return acc;
+  }, {});
   const redirectTo = `/admin/servicios/${service.id}`;
   const highlightsText = service.highlights
     .map((item) => `${item.title} | ${item.description}`)
@@ -441,17 +448,22 @@ export default async function AdminServiceDetailPage({
                   </div>
                   <div>
                     <label className="field-label">Categoría (sección en /preguntas-frecuentes)</label>
-                    <input
+                    <FaqCategoryInput
                       name="category"
-                      maxLength={120}
+                      list="faq-categories-service"
                       defaultValue={faq.category || service.title}
                       className="field-input"
+                      counts={categoryCounts}
+                      orderInputId={`faq-order-${faq.id}`}
+                      currentCategory={faq.category || service.title}
+                      currentOrder={faq.order}
                     />
                   </div>
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                       <label className="field-label">Orden</label>
                       <input
+                        id={`faq-order-${faq.id}`}
                         name="order"
                         type="number"
                         min={1}
@@ -508,21 +520,24 @@ export default async function AdminServiceDetailPage({
             </div>
             <div>
               <label className="field-label">Categoría (sección en /preguntas-frecuentes)</label>
-              <input
+              <FaqCategoryInput
                 name="category"
-                maxLength={120}
+                list="faq-categories-service"
                 defaultValue={service.title}
                 className="field-input"
+                counts={categoryCounts}
+                orderInputId="faq-order-new-service"
               />
             </div>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <label className="field-label">Orden</label>
                 <input
+                  id="faq-order-new-service"
                   name="order"
                   type="number"
                   min={1}
-                  defaultValue={faqs.length + 1}
+                  defaultValue={(categoryCounts[service.title] ?? 0) + 1}
                   className="field-input w-28"
                 />
               </div>
