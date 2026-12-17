@@ -10,7 +10,9 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const content = await getContent();
-  const services = sortServices(content.services).filter((service) => service.slug);
+  const services = sortServices(content.services).filter(
+    (service) => service.slug && service.visible,
+  );
   const posts = getPublishedPosts(content.posts);
 
   return [

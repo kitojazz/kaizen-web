@@ -58,6 +58,10 @@ export default function Services({
     return services.filter((service) => matchesServiceQuery(service, normalizedQuery));
   }, [normalizedQuery, services]);
 
+  const visibleMiniServices = miniServices.filter((mini) =>
+    services.some((service) => mini.href === `/servicios/${service.slug}`),
+  );
+
   const handleChip = (chip: string) => {
     const next = activeChip === chip ? "" : chip;
     setActiveChip(next);
@@ -277,29 +281,31 @@ export default function Services({
           </div>
         )}
 
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          {miniServices.map((service) => {
-            const Icon = service.icon;
-            return (
-              <div
-                key={service.title}
-                className="navy-surface flex gap-3.5 p-4"
-              >
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-celeste" />
-                <div>
-                  <h3 className="text-[13.5px] font-bold leading-5 text-white">
-                    <Link href={service.href} className="transition hover:text-celeste">
-                      {service.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-1 text-[11.5px] leading-5 text-navy-soft">
-                    {service.description}
-                  </p>
+        {visibleMiniServices.length > 0 && (
+          <div className="mt-4 grid gap-3 md:grid-cols-3">
+            {visibleMiniServices.map((service) => {
+              const Icon = service.icon;
+              return (
+                <div
+                  key={service.title}
+                  className="navy-surface flex gap-3.5 p-4"
+                >
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-celeste" />
+                  <div>
+                    <h3 className="text-[13.5px] font-bold leading-5 text-white">
+                      <Link href={service.href} className="transition hover:text-celeste">
+                        {service.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-[11.5px] leading-5 text-navy-soft">
+                      {service.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

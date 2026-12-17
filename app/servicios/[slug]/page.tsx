@@ -24,7 +24,8 @@ export const dynamic = "force-dynamic";
 
 async function getService(slug: string) {
   const content = await getContent();
-  const service = content.services.find((item) => item.slug === slug) ?? null;
+  const service =
+    content.services.find((item) => item.slug === slug && item.visible) ?? null;
   return { content, service };
 }
 
@@ -59,7 +60,9 @@ export default async function ServicePage({
   const { settings } = content;
   const faqs = faqsForService(content.faqs, service.id);
   const related =
-    content.services.find((item) => item.id === service.relatedServiceId) ?? null;
+    content.services.find(
+      (item) => item.id === service.relatedServiceId && item.visible,
+    ) ?? null;
   const others = sortServices(content.services)
     .filter(
       (item) =>
