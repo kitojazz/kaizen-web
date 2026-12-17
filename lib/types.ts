@@ -92,6 +92,7 @@ export type Service = {
 export type Faq = {
   id: string;
   serviceId?: string;
+  category: string;
   question: string;
   answer: string;
   order: number;

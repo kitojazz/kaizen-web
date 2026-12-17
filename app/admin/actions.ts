@@ -757,14 +757,16 @@ export async function createFaq(data: FormData) {
   assertAdmin();
   let error = "";
   const serviceId = text(data, "serviceId");
-  const back = adminPath(text(data, "redirectTo"), "/admin/servicios");
+  const back = adminPath(text(data, "redirectTo"), "/admin/faqs");
 
   try {
     const question = requireValue(text(data, "question"), "pregunta");
     const answer = requireValue(text(data, "answer"), "respuesta");
+    const category = text(data, "category") || "Consultas generales";
     await saveFaq({
       id: randomUUID(),
       serviceId: serviceId || undefined,
+      category,
       question,
       answer,
       order: numberValue(data, "order", 99),
@@ -780,7 +782,7 @@ export async function createFaq(data: FormData) {
 export async function updateFaq(data: FormData) {
   assertAdmin();
   let error = "";
-  const back = adminPath(text(data, "redirectTo"), "/admin/servicios");
+  const back = adminPath(text(data, "redirectTo"), "/admin/faqs");
 
   try {
     const id = requireValue(text(data, "id"), "pregunta");
@@ -788,8 +790,14 @@ export async function updateFaq(data: FormData) {
     const existing = current.faqs.find((faq) => faq.id === id);
     if (!existing) throw new Error("La pregunta ya no existe.");
 
+    const serviceIdRaw = data.get("serviceId");
+    const serviceId =
+      serviceIdRaw === null ? existing.serviceId : text(data, "serviceId") || undefined;
+
     await saveFaq({
       ...existing,
+      serviceId,
+      category: text(data, "category") || existing.category || "Consultas generales",
       question: requireValue(text(data, "question"), "pregunta"),
       answer: requireValue(text(data, "answer"), "respuesta"),
       order: numberValue(data, "order", existing.order),
@@ -807,7 +815,7 @@ export async function deleteFaq(data: FormData) {
   const id = text(data, "id");
   await removeFaq(id);
   redirectWith(
-    adminPath(text(data, "redirectTo"), "/admin/servicios"),
+    adminPath(text(data, "redirectTo"), "/admin/faqs"),
     "success",
     "Pregunta eliminada.",
   );

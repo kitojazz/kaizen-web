@@ -439,6 +439,15 @@ export default async function AdminServiceDetailPage({
                       className="field-input resize-y"
                     />
                   </div>
+                  <div>
+                    <label className="field-label">Categoría (sección en /preguntas-frecuentes)</label>
+                    <input
+                      name="category"
+                      maxLength={120}
+                      defaultValue={faq.category || service.title}
+                      className="field-input"
+                    />
+                  </div>
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                       <label className="field-label">Orden</label>
@@ -495,6 +504,15 @@ export default async function AdminServiceDetailPage({
                 rows={3}
                 placeholder="Respuesta breve y concreta."
                 className="field-input resize-y"
+              />
+            </div>
+            <div>
+              <label className="field-label">Categoría (sección en /preguntas-frecuentes)</label>
+              <input
+                name="category"
+                maxLength={120}
+                defaultValue={service.title}
+                className="field-input"
               />
             </div>
             <div className="flex flex-wrap items-end justify-between gap-3">

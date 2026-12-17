@@ -219,6 +219,7 @@ function toFaq(row: Row): Faq {
   return {
     id: row.id,
     serviceId: row.service_id || undefined,
+    category: row.category ?? "",
     question: row.question,
     answer: row.answer,
     order: row.sort_order,
@@ -611,12 +612,20 @@ export async function deleteServiceCategory(id: string) {
 
 export async function saveFaq(faq: Faq) {
   await getPool().query(
-    `INSERT INTO faqs (id, service_id, question, answer, sort_order)
-     VALUES (?, ?, ?, ?, ?)
+    `INSERT INTO faqs (id, service_id, category, question, answer, sort_order)
+     VALUES (?, ?, ?, ?, ?, ?)
      ON DUPLICATE KEY UPDATE service_id = VALUES(service_id),
+       category = VALUES(category),
        question = VALUES(question), answer = VALUES(answer),
        sort_order = VALUES(sort_order)`,
-    [faq.id, faq.serviceId ?? null, faq.question, faq.answer, faq.order],
+    [
+      faq.id,
+      faq.serviceId ?? null,
+      faq.category ?? "",
+      faq.question,
+      faq.answer,
+      faq.order,
+    ],
   );
 }
 
@@ -818,6 +827,20 @@ export function sortFaqs(faqs: Faq[]) {
 
 export function faqsForService(faqs: Faq[], serviceId: string) {
   return sortFaqs(faqs.filter((faq) => faq.serviceId === serviceId));
+}
+
+export function groupFaqsByCategory(faqs: Faq[]) {
+  const groups = new Map<string, Faq[]>();
+  for (const faq of sortFaqs(faqs)) {
+    const key = faq.category?.trim() || "Consultas generales";
+    const current = groups.get(key) ?? [];
+    current.push(faq);
+    groups.set(key, current);
+  }
+  return Array.from(groups.entries()).map(([category, items]) => ({
+    category,
+    faqs: items,
+  }));
 }
 
 export function getFeaturedServices(services: Service[]) {

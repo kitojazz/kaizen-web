@@ -8,6 +8,7 @@ import {
   Inbox,
   Layers,
   LayoutDashboard,
+  MessageSquare,
   Sparkle,
   Tag,
   Users,
@@ -23,6 +24,7 @@ const links = [
   { href: "/admin/blog", label: "Blog", icon: FileText },
   { href: "/admin/servicios", label: "Servicios", icon: Layers },
   { href: "/admin/categorias", label: "Categorías", icon: Tag },
+  { href: "/admin/faqs", label: "Preguntas frecuentes", icon: MessageSquare },
   { href: "/admin/mensajes", label: "Mensajes", icon: Inbox },
 ];
 
