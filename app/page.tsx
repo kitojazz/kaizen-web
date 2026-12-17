@@ -73,21 +73,15 @@ export default async function Home() {
     .map((member) => member.name.split(" ")[0])
     .join(" · ");
   const heroTeam = team.filter((member) => member.showInHero);
-  const heroNames = (heroTeam.length > 0 ? heroTeam : team.slice(0, 4))
+  const heroMembers = heroTeam.length > 0 ? heroTeam : team.slice(0, 4);
+  const heroNames = heroMembers
     .map((member) => member.name.split(" ")[0])
     .join(" · ");
-  const heroPeople =
-    heroTeam.length > 0
-      ? heroTeam.map((member) => ({
-          id: member.id,
-          image: member.photo,
-          alt: `${member.name}, ${member.role}`,
-        }))
-      : hero.supportImages.map((image) => ({
-          id: image.id,
-          image: image.image,
-          alt: image.alt,
-        }));
+  const heroPeople = heroMembers.map((member) => ({
+    id: member.id,
+    image: member.photo,
+    alt: `${member.name}, ${member.role}`,
+  }));
   const serviceOptions = [...visibleServices.map((service) => service.title), "Otro"];
   const whatsapp = whatsappHref(settings.whatsappNumber, WHATSAPP_MESSAGE);
 

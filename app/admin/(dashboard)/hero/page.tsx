@@ -1,10 +1,11 @@
+import Image from "next/image";
 import { updateHero } from "@/app/admin/actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Save } from "@/components/icons";
-import { getContent } from "@/lib/content";
+import { getContent, sortTeam } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -15,14 +16,14 @@ export default async function AdminHeroPage({
 }) {
   const content = await getContent();
   const { hero } = content;
-  const supports = Array.from({ length: 6 }, (_, index) => hero.supportImages[index]);
+  const team = sortTeam(content.team);
 
   return (
     <div className="space-y-7">
       <PageHeader
         eyebrow="Contenido"
         title="Hero principal"
-        description="Cambiá la imagen de fondo de la primera sección y las imágenes de apoyo que acompañan el mensaje principal."
+        description="Cambiá la imagen de fondo de la primera sección y elegí qué integrantes del equipo aparecen como imágenes de apoyo."
       />
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
@@ -75,40 +76,69 @@ export default async function AdminHeroPage({
         <div className="mt-8 border-t border-line pt-6">
           <div>
             <h2 className="font-display text-[19px] font-extrabold tracking-[-0.03em] text-ink">
-              Imágenes de apoyo
+              Imágenes de apoyo (equipo)
             </h2>
             <p className="mt-1 text-[11.5px] leading-5 text-muted">
-              Hasta seis imágenes para el grupo visual del hero. La portada muestra las
-              primeras cuatro. Podés reemplazarlas o quitarlas.
+              Estas imágenes son las fotos de los integrantes del equipo. Elegí cuáles se
+              muestran en el hero de la portada (se muestran hasta 4, en el orden del equipo).
+              Para cambiar la foto o el nombre, editá el integrante en{" "}
+              <a href="/admin/equipo" className="font-semibold text-blue-text underline underline-offset-2">
+                Equipo
+              </a>
+              .
             </p>
           </div>
 
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {supports.map((support, index) => (
-              <div key={index} className="rounded-2xl border border-line bg-[#f9fcff] p-3.5">
-                <ImageField
-                  name={`supportImage${index}`}
-                  label={`Imagen ${index + 1}`}
-                  current={support?.image ?? ""}
-                  allowRemove
-                  aspect="aspect-[4/3]"
-                  help="Recomendado: 1200 px de ancho."
-                />
-                <div className="mt-3">
-                  <label htmlFor={`supportAlt${index}`} className="field-label">
-                    Texto alternativo
-                  </label>
-                  <input
-                    id={`supportAlt${index}`}
-                    name={`supportAlt${index}`}
-                    maxLength={200}
-                    defaultValue={support?.alt ?? ""}
-                    placeholder="Descripción de la imagen"
-                    className="field-input"
-                  />
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {team.map((member) => (
+              <label
+                key={member.id}
+                className={`relative flex cursor-pointer gap-3 rounded-2xl border p-3.5 transition ${
+                  member.showInHero
+                    ? "border-blue/30 bg-[#f4f9ff] ring-1 ring-blue/20"
+                    : "border-line bg-[#f9fcff] opacity-80"
+                }`}
+              >
+                <input type="hidden" name="memberId" value={member.id} />
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-mist">
+                  {member.photo ? (
+                    <Image
+                      src={member.photo}
+                      alt={member.name}
+                      fill
+                      sizes="64px"
+                      className="object-cover object-[50%_25%]"
+                    />
+                  ) : null}
                 </div>
-              </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[12px] font-bold text-ink">{member.name}</p>
+                  <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-4 text-muted">
+                    {member.role}
+                  </p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      name={`showInHero_${member.id}`}
+                      defaultChecked={member.showInHero}
+                      className="h-4 w-4"
+                    />
+                    <span className="text-[10.5px] font-semibold text-body">
+                      Mostrar en hero
+                    </span>
+                  </div>
+                </div>
+              </label>
             ))}
+            {team.length === 0 && (
+              <p className="text-[12px] text-muted">
+                No hay integrantes cargados. Agregalos en{" "}
+                <a href="/admin/equipo" className="font-semibold text-blue-text underline underline-offset-2">
+                  Equipo
+                </a>
+                .
+              </p>
+            )}
           </div>
         </div>
 

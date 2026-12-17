@@ -408,29 +408,22 @@ export async function updateHero(data: FormData) {
       uploadedBackground || text(data, "currentBackgroundImage");
     if (!backgroundImage) throw new Error("Seleccioná la imagen de fondo del hero.");
 
-    const supportImages: HeroSupportImage[] = [];
-    for (let index = 0; index < 6; index += 1) {
-      const uploaded = await saveImageFile(data.get(`supportImage${index}`), {
-        folder: "hero",
-        width: 1200,
-        quality: 84,
-      });
-      const image = uploaded || text(data, `currentSupportImage${index}`);
-      if (!image) continue;
-      supportImages.push({
-        id:
-          current.hero.supportImages[index]?.id || `hero-support-${index + 1}`,
-        image,
-        alt:
-          text(data, `supportAlt${index}`) ||
-          "Imagen de apoyo de la sección principal",
-      });
+    // Las "imágenes de apoyo" del hero son las fotos de integrantes del equipo.
+    // El admin selecciona qué integrantes se muestran (showInHero).
+    const memberIds = data.getAll("memberId").map((value) => String(value));
+    if (memberIds.length > 0) {
+      for (const member of current.team) {
+        const showInHero = data.get(`showInHero_${member.id}`) === "on";
+        if (member.showInHero !== showInHero) {
+          await saveTeamMember({ ...member, showInHero });
+        }
+      }
     }
 
     await saveHero({
       backgroundImage,
       backgroundAlt: text(data, "backgroundAlt") || "Imagen principal de Kaizen",
-      supportImages,
+      supportImages: current.hero.supportImages,
     });
   } catch (caught) {
     error = errorMessage(caught);
