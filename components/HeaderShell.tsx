@@ -8,7 +8,7 @@ import { ArrowUpRight, Close, Menu, Search } from "./icons";
 
 const links = [
   { href: "/servicios", label: "Servicios" },
-  { href: "/servicios/habilitaciones-en-runaev", label: "Habilitaciones" },
+  { href: "/servicios/habilitacion-de-locales", label: "Habilitaciones" },
   { href: "/servicios/registro-de-productos", label: "Registro de productos" },
   { href: "/preguntas-frecuentes", label: "Preguntas frecuentes" },
   { href: "/blog", label: "Blog" },
