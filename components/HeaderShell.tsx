@@ -8,11 +8,11 @@ import { ArrowUpRight, Close, Menu, Search } from "./icons";
 
 const links = [
   { href: "/servicios", label: "Servicios" },
-  { href: "/servicios/habilitacion-de-locales", label: "Habilitaciones" },
+  { href: "/servicios/direccion-tecnica", label: "Dirección Técnica" },
+  { href: "/servicios/habilitaciones-en-runaev", label: "Habilitaciones" },
   { href: "/servicios/registro-de-productos", label: "Registro de productos" },
   { href: "/preguntas-frecuentes", label: "Preguntas frecuentes" },
   { href: "/blog", label: "Blog" },
-  { href: "#nosotros", label: "Nosotros" },
   { href: "#contacto", label: "Contacto" },
 ];
 
@@ -49,12 +49,20 @@ export default function HeaderShell({
     };
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`;
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
     };
   }, [open]);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   return (
     <header
@@ -64,10 +72,10 @@ export default function HeaderShell({
           : "bg-white/75"
       }`}
     >
-      <div className="shell flex h-full !px-4 items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:!px-8 lg:gap-4">
+      <div className="header-shell flex h-full items-center justify-between gap-4">
         <a
           href="/"
-          className="flex w-fit items-center gap-2.5 justify-self-start"
+          className="flex shrink-0 items-center gap-2.5"
           aria-label="Kaizen, ir al inicio"
         >
           <Image
@@ -84,7 +92,7 @@ export default function HeaderShell({
         </a>
 
         <nav
-          className="hidden items-center gap-5 justify-self-center xl:flex xl:gap-7"
+          className="hidden min-w-0 flex-1 items-center justify-center gap-5 whitespace-nowrap xl:flex 2xl:gap-7"
           aria-label="Navegación principal"
         >
           {links.map((link) => (
@@ -94,7 +102,7 @@ export default function HeaderShell({
           ))}
         </nav>
 
-        <div className="flex items-center gap-1.5 justify-self-end lg:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 lg:gap-2.5">
           <Link
             href="/buscar"
             aria-label="Buscar en el sitio"
@@ -106,7 +114,7 @@ export default function HeaderShell({
             href={`${prefix}#contacto`}
             className="btn btn-dark btn-sm hidden xl:inline-flex"
           >
-            Agendar diagnóstico
+            Solicitar un diagnóstico
             <ArrowUpRight className="h-4 w-4" />
           </a>
           <button
@@ -129,48 +137,50 @@ export default function HeaderShell({
       {open && (
         <div
           id="mobile-navigation"
-          className="absolute inset-x-0 top-full border-b border-line bg-white px-5 pb-6 pt-3 shadow-[0_24px_50px_-30px_rgba(12,20,34,.5)] xl:hidden"
+          className="absolute inset-x-0 top-full border-b border-line bg-white shadow-[0_24px_50px_-30px_rgba(12,20,34,.5)] xl:hidden"
         >
-          <nav aria-label="Navegación móvil" className="flex flex-col">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={resolveHref(link.href)}
-                className="border-b border-line/70 py-3.5 text-[15px] font-semibold text-ink transition hover:text-blue-text"
+          <div className="header-shell pb-6 pt-3">
+            <nav aria-label="Navegación móvil" className="flex flex-col">
+              {links.map((link) => (
+                <a
+                  key={link.href}
+                  href={resolveHref(link.href)}
+                  className="border-b border-line/70 py-3.5 text-[15px] font-semibold text-ink transition hover:text-blue-text"
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </a>
+              ))}
+              <Link
+                href="/buscar"
+                className="flex items-center gap-2 border-b border-line/70 py-3.5 text-[15px] font-semibold text-ink transition hover:text-blue-text"
                 onClick={() => setOpen(false)}
               >
-                {link.label}
-              </a>
-            ))}
-            <Link
-              href="/buscar"
-              className="flex items-center gap-2 border-b border-line/70 py-3.5 text-[15px] font-semibold text-ink transition hover:text-blue-text"
+                <Search className="h-4 w-4" />
+                Buscar en el sitio
+              </Link>
+            </nav>
+            <a
+              href={`${prefix}#contacto`}
+              className="btn btn-primary mt-5 w-full"
               onClick={() => setOpen(false)}
             >
-              <Search className="h-4 w-4" />
-              Buscar en el sitio
-            </Link>
-          </nav>
-          <a
-            href={`${prefix}#contacto`}
-            className="btn btn-primary mt-5 w-full"
-            onClick={() => setOpen(false)}
-          >
-            Agendar diagnóstico
-            <ArrowUpRight className="h-[18px] w-[18px]" />
-          </a>
-          <div className="mt-5 flex flex-col gap-1 text-[12px] text-body">
-            <a className="py-1 transition hover:text-blue-text" href={`mailto:${email}`}>
-              {email}
+              Solicitar un diagnóstico
+              <ArrowUpRight className="h-[18px] w-[18px]" />
             </a>
-            <a
-              className="py-1 transition hover:text-blue-text"
-              href={whatsapp}
-              target="_blank"
-              rel="noopener"
-            >
-              WhatsApp {whatsappDisplay}
-            </a>
+            <div className="mt-5 flex flex-col gap-1 text-[12px] text-body">
+              <a className="py-1 transition hover:text-blue-text" href={`mailto:${email}`}>
+                {email}
+              </a>
+              <a
+                className="py-1 transition hover:text-blue-text"
+                href={whatsapp}
+                target="_blank"
+                rel="noopener"
+              >
+                WhatsApp {whatsappDisplay}
+              </a>
+            </div>
           </div>
         </div>
       )}

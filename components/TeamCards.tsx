@@ -93,10 +93,14 @@ export default function TeamCards({ team }: { team: TeamMember[] }) {
               aria-label={`Ir a ${member.name}`}
               aria-current={activeMemberIndex === index}
               onClick={() => goToMember(index)}
-              className={`h-2 rounded-full transition-all ${
-                activeMemberIndex === index ? "w-6 bg-blue" : "w-2 bg-[#b9c8da]"
-              }`}
-            />
+              className="grid h-11 w-11 place-items-center"
+            >
+              <span
+                className={`h-2 rounded-full transition-all ${
+                  activeMemberIndex === index ? "w-6 bg-blue" : "w-2 bg-[#b9c8da]"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}

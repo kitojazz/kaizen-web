@@ -8,6 +8,7 @@ import DeleteButton from "@/components/admin/DeleteButton";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,10 @@ export default async function AdminCategoriesPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("service_categories.view", "/admin");
+  const canCreate = can(session, "service_categories.create");
+  const canEdit = can(session, "service_categories.edit");
+  const canDelete = can(session, "service_categories.delete");
   const content = await getContent();
   const categories = [...content.serviceCategories].sort(
     (a, b) => a.order - b.order || a.name.localeCompare(b.name),
@@ -34,6 +39,7 @@ export default async function AdminCategoriesPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canCreate ? (
       <details id="nueva-categoria" className="group rounded-[24px] border border-line bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
           <div>
@@ -86,6 +92,7 @@ export default async function AdminCategoriesPage({
           </div>
         </form>
       </details>
+      ) : null}
 
       <div className="space-y-3">
         {categories.length === 0 ? (
@@ -112,6 +119,7 @@ export default async function AdminCategoriesPage({
                   </span>
                 </div>
 
+                {canEdit ? (
                 <details className="mt-4 border-t border-line pt-4">
                   <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-[#f9fcff] px-3.5 py-2 text-[10.5px] font-bold text-ink transition hover:border-[#bdd4ea] hover:bg-white [&::-webkit-details-marker]:hidden">
                     Editar categoría
@@ -160,7 +168,10 @@ export default async function AdminCategoriesPage({
                       </SubmitButton>
                     </div>
                   </form>
+                </details>
+                ) : null}
 
+                {canDelete ? (
                   <form action={deleteServiceCategory} className="mt-3 border-t border-line pt-3">
                     <input type="hidden" name="id" value={category.id} />
                     <DeleteButton
@@ -172,7 +183,7 @@ export default async function AdminCategoriesPage({
                       }
                     />
                   </form>
-                </details>
+                ) : null}
               </article>
             );
           })

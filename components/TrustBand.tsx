@@ -1,4 +1,8 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useState } from "react";
+import { Pause, Play } from "@/components/icons";
 import type { Brand } from "@/lib/types";
 
 const LOGO_SIZE: Record<string, { w: number; h: number }> = {
@@ -50,6 +54,14 @@ export default function TrustBand({
   brands: Brand[];
   title?: string;
 }) {
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (media.matches) setPaused(true);
+  }, []);
+
   if (brands.length === 0) return null;
 
   const gap = 56;
@@ -71,11 +83,24 @@ export default function TrustBand({
     >
       <div className="shell">
         <div className="trust-carousel">
-          <h2 className="text-center font-display text-[18px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[20px]">
-            {title}
-          </h2>
-          <div className="trust-marquee">
+          <div className="flex items-center justify-center gap-3">
+            <h2 className="text-center font-display text-[18px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[20px]">
+              {title}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              aria-pressed={paused}
+              aria-controls="trust-carousel"
+              aria-label={paused ? "Reproducir carrusel de logos" : "Pausar carrusel de logos"}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-white text-blue-text transition hover:border-blue/40 hover:bg-mist"
+            >
+              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+            </button>
+          </div>
+          <div className={`trust-marquee${paused ? " is-paused" : ""}`}>
             <div
+              id="trust-carousel"
               className="trust-track"
               style={
                 {

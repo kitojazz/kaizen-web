@@ -8,7 +8,9 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { ArrowRight, ExternalLink, Plus } from "@/components/icons";
 import { getServiceIcon, serviceIconOptions } from "@/components/service-icons";
+import { can, requirePermission } from "@/lib/auth";
 import { COMPANY_AUDIENCES, getContent, sortServices } from "@/lib/content";
+import { moduleForServiceId } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +19,15 @@ export default async function AdminServicesPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("services.view", "/admin");
+  const canCreate = can(session, "services.create");
+  const canEdit = can(session, "services.edit");
+  const canPublish = can(session, "services.publish");
+  const canDelete = can(session, "services.delete");
   const content = await getContent();
-  const services = sortServices(content.services);
+  const services = sortServices(content.services).filter(
+    (service) => !moduleForServiceId(service.id),
+  );
 
   return (
     <div className="space-y-7">
@@ -30,6 +39,7 @@ export default async function AdminServicesPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canCreate ? (
       <details className="group rounded-[24px] border border-line bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
           <div>
@@ -133,23 +143,27 @@ export default async function AdminServicesPage({
                   className="field-input"
                 />
               </div>
-              <div className="flex items-end pb-2">
-                <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
-                  <input type="checkbox" name="featured" className="h-4 w-4" />
-                  Destacar en la portada
-                </label>
-              </div>
-              <div className="flex items-end pb-2">
-                <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
-                  <input
-                    type="checkbox"
-                    name="visible"
-                    defaultChecked
-                    className="h-4 w-4"
-                  />
-                  Visible en el catálogo
-                </label>
-              </div>
+              {canPublish ? (
+                <>
+                  <div className="flex items-end pb-2">
+                    <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                      <input type="checkbox" name="featured" className="h-4 w-4" />
+                      Destacar en la portada
+                    </label>
+                  </div>
+                  <div className="flex items-end pb-2">
+                    <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                      <input
+                        type="checkbox"
+                        name="visible"
+                        defaultChecked
+                        className="h-4 w-4"
+                      />
+                      Visible en el catálogo
+                    </label>
+                  </div>
+                </>
+              ) : null}
               <div className="sm:col-span-2">
                 <span className="field-label">Dirigido a</span>
                 <div className="mt-2 flex flex-wrap gap-4">
@@ -268,6 +282,7 @@ export default async function AdminServicesPage({
           </div>
         </form>
       </details>
+      ) : null}
 
       <div className="space-y-3">
         {services.length === 0 ? (
@@ -350,13 +365,15 @@ export default async function AdminServicesPage({
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    href={`/admin/servicios/${service.id}`}
-                    className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-[10.5px] font-bold text-white transition hover:bg-[#16283f]"
-                  >
-                    Editar ficha completa
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  {canEdit ? (
+                    <Link
+                      href={`/admin/servicios/${service.id}`}
+                      className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-[10.5px] font-bold text-white transition hover:bg-[#16283f]"
+                    >
+                      Editar ficha completa
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : null}
                   <Link
                     href={`/servicios/${service.slug}`}
                     target="_blank"
@@ -366,13 +383,15 @@ export default async function AdminServicesPage({
                     <ExternalLink className="h-3.5 w-3.5" />
                   </Link>
                 </div>
-                <form action={deleteService}>
-                  <input type="hidden" name="id" value={service.id} />
-                  <DeleteButton
-                    label="Eliminar servicio"
-                    message={`¿Eliminar el servicio “${service.title}” y sus preguntas frecuentes?`}
-                  />
-                </form>
+                {canDelete ? (
+                  <form action={deleteService}>
+                    <input type="hidden" name="id" value={service.id} />
+                    <DeleteButton
+                      label="Eliminar servicio"
+                      message={`¿Eliminar el servicio “${service.title}” y sus preguntas frecuentes?`}
+                    />
+                  </form>
+                ) : null}
               </div>
             </article>
           );

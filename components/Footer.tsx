@@ -19,6 +19,7 @@ export default async function Footer() {
     { label: "Para importadores", href: "/servicios?audiencia=importadores" },
     { label: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
     { label: "Blog", href: "/blog" },
+    { label: "Nosotros", href: "/#nosotros" },
   ];
   const socialLinks = [
     { label: "LinkedIn", href: settings.socialLinkedin },

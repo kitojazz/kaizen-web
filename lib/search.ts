@@ -32,23 +32,26 @@ const SYNONYMS: Record<string, string[]> = {
   organica: ["organico", "organica", "organicos", "organicas", "ecologico"],
   organicos: ["organico", "organica", "organicos", "organicas", "ecologico"],
   organicas: ["organico", "organica", "organicos", "organicas", "ecologico"],
-  gluten: ["gluten", "alergeno", "alergenos", "celiaco", "celiacos"],
+  gluten: ["gluten", "alergeno", "alergenos", "celiaco", "celiacos", "celiaquia"],
   alergeno: ["alergeno", "alergenos", "gluten"],
   alergenos: ["alergeno", "alergenos", "gluten"],
-  vehiculo: ["vehiculo", "vehiculos", "transporte", "camion", "camiones"],
-  vehiculos: ["vehiculo", "vehiculos", "transporte", "camion", "camiones"],
-  transporte: ["transporte", "vehiculo", "vehiculos"],
-  latu: ["latu", "sigla"],
-  sigla: ["sigla", "latu"],
-  mgap: ["mgap"],
-  runaev: ["runaev", "registro", "empresa"],
+  vehiculo: ["vehiculo", "vehiculos", "transporte", "camion", "camiones", "sigla"],
+  vehiculos: ["vehiculo", "vehiculos", "transporte", "camion", "camiones", "sigla"],
+  transporte: ["transporte", "vehiculo", "vehiculos", "sigla"],
+  latu: ["latu", "sigla", "vehiculo", "vehiculos"],
+  sigla: ["sigla", "latu", "vehiculo", "vehiculos"],
+  mgap: ["mgap", "habilitacion", "registro"],
+  runaev: ["runaev", "registro", "empresa", "habilitacion"],
   msp: ["msp", "ministerio", "salud"],
-  rotulo: ["rotulo", "rotulado", "etiqueta", "etiquetas"],
-  rotulado: ["rotulo", "rotulado", "etiqueta", "etiquetas"],
-  etiqueta: ["etiqueta", "etiquetas", "rotulo", "rotulado"],
-  habilitacion: ["habilitacion", "habilitaciones", "local", "locales"],
-  habilitaciones: ["habilitacion", "habilitaciones", "local", "locales"],
-  registro: ["registro", "registros", "registrar", "runaev"],
+  rotulo: ["rotulo", "rotulado", "etiqueta", "etiquetas", "etiquetado"],
+  rotulado: ["rotulo", "rotulado", "etiqueta", "etiquetas", "etiquetado"],
+  etiqueta: ["etiqueta", "etiquetas", "rotulo", "rotulado", "etiquetado"],
+  etiquetado: ["etiqueta", "etiquetas", "rotulo", "rotulado", "etiquetado"],
+  habilitacion: ["habilitacion", "habilitaciones", "local", "locales", "runaev"],
+  habilitaciones: ["habilitacion", "habilitaciones", "local", "locales", "runaev"],
+  registro: ["registro", "registros", "registrar", "runaev", "producto", "productos"],
+  producto: ["producto", "productos", "registro", "registros"],
+  productos: ["producto", "productos", "registro", "registros"],
   residuo: ["residuo", "residuos", "ambiente", "ambiental"],
   residuos: ["residuo", "residuos", "ambiente", "ambiental"],
   ambiente: ["ambiente", "ambiental", "residuo", "residuos"],
@@ -58,9 +61,23 @@ const SYNONYMS: Record<string, string[]> = {
   poes: ["poes", "bpm", "haccp", "inocuidad"],
   direccion: ["direccion", "director", "tecnica", "tecnico"],
   tecnica: ["tecnica", "tecnico", "direccion"],
-  analisis: ["analisis", "laboratorio", "ensayo", "ensayos"],
-  importar: ["importar", "importacion", "importaciones"],
-  importacion: ["importar", "importacion", "importaciones"],
+  tecnico: ["tecnica", "tecnico", "direccion", "asesoramiento", "consultoria"],
+  analisis: ["analisis", "laboratorio", "ensayo", "ensayos", "plan", "planes"],
+  laboratorio: ["laboratorio", "analisis", "ensayo", "ensayos"],
+  ensayo: ["ensayo", "ensayos", "analisis", "laboratorio"],
+  ensayos: ["ensayo", "ensayos", "analisis", "laboratorio"],
+  capacitacion: ["capacitacion", "capacitaciones", "curso", "cursos", "formacion", "entrenamiento"],
+  capacitaciones: ["capacitacion", "capacitaciones", "curso", "cursos", "formacion", "entrenamiento"],
+  curso: ["curso", "cursos", "capacitacion", "capacitaciones", "formacion"],
+  cursos: ["curso", "cursos", "capacitacion", "capacitaciones", "formacion"],
+  formacion: ["formacion", "capacitacion", "capacitaciones", "curso", "cursos"],
+  asesoramiento: ["asesoramiento", "asesoria", "consultoria", "tecnico"],
+  asesoria: ["asesoria", "asesoramiento", "consultoria"],
+  consultoria: ["consultoria", "asesoramiento", "asesoria", "tecnico"],
+  importar: ["importar", "importacion", "importaciones", "importador", "importadores"],
+  importacion: ["importar", "importacion", "importaciones", "importador", "importadores"],
+  importador: ["importador", "importadores", "importar", "importacion"],
+  importadores: ["importador", "importadores", "importar", "importacion"],
   exportar: ["exportar", "exportacion", "exportaciones"],
   exportacion: ["exportar", "exportacion", "exportaciones"],
 };
@@ -75,6 +92,16 @@ export const searchChips = [
   "Residuos",
   "HACCP",
 ];
+
+const SEARCHABLE_HIDDEN_SLUGS = new Set([
+  "planes-de-analisis",
+  "capacitaciones",
+  "asesoramiento-tecnico",
+]);
+
+export function isSearchableService(service: Pick<Service, "slug" | "visible">) {
+  return service.visible || SEARCHABLE_HIDDEN_SLUGS.has(service.slug);
+}
 
 export type SearchResults = {
   services: Service[];
@@ -95,10 +122,17 @@ function expand(token: string) {
 }
 
 function scoreText(text: string, queryTokens: string[]) {
-  const words = new Set(tokens(text));
+  const words = tokens(text);
+  const wordSet = new Set(words);
   let matched = 0;
   for (const token of queryTokens) {
-    if (expand(token).some((term) => words.has(term))) matched += 1;
+    const terms = expand(token);
+    const hit = terms.some((term) => {
+      if (wordSet.has(term)) return true;
+      if (term.length < 3) return false;
+      return words.some((word) => word.startsWith(term) || term.startsWith(word));
+    });
+    if (hit) matched += 1;
   }
   return matched;
 }
@@ -138,7 +172,7 @@ export function searchAll(content: Content, rawQuery: string): SearchResults {
     return { services: [], faqs: [], posts: [], total: 0, query };
   }
 
-  const searchableServices = content.services.filter((service) => service.visible);
+  const searchableServices = content.services.filter((service) => isSearchableService(service));
   const visibleServiceIds = new Set(searchableServices.map((service) => service.id));
   const services = searchableServices
     .map((service) => ({ item: service, score: scoreText(serviceText(service), queryTokens) }))

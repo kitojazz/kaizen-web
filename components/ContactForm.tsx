@@ -5,8 +5,10 @@ import { ArrowRight } from "./icons";
 
 export default function ContactForm({
   serviceOptions,
+  initialService = "",
 }: {
   serviceOptions: string[];
+  initialService?: string;
 }) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState(false);
@@ -114,15 +116,18 @@ export default function ContactForm({
       </div>
       <div>
         <label htmlFor="phone" className="field-label">
-          Teléfono / WhatsApp
+          Teléfono / WhatsApp <span className="text-celeste">*</span>
         </label>
         <input
           id="phone"
           name="phone"
           type="tel"
           autoComplete="tel"
+          required
+          inputMode="tel"
+          pattern="[0-9+()\s.-]{6,60}"
           maxLength={60}
-          placeholder="Opcional"
+          placeholder="099 123 456"
           className="field-input"
         />
       </div>
@@ -130,7 +135,12 @@ export default function ContactForm({
         <label htmlFor="service" className="field-label">
           Tema de consulta
         </label>
-        <select id="service" name="service" className="field-input">
+        <select
+          id="service"
+          name="service"
+          defaultValue={initialService}
+          className="field-input"
+        >
           <option value="">Seleccione un tema</option>
           {serviceOptions.map((option) => (
             <option key={option} value={option}>

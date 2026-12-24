@@ -58,7 +58,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams?: { service?: string };
+}) {
   const content = await getContent();
   const { hero, settings } = content;
   const team = sortTeam(content.team);
@@ -82,7 +86,24 @@ export default async function Home() {
     image: member.photo,
     alt: `${member.name}, ${member.role}`,
   }));
-  const serviceOptions = [...visibleServices.map((service) => service.title), "Otro"];
+  const serviceTitles = new Set<string>();
+  const serviceOptions: string[] = [];
+  for (const service of services) {
+    const title = service.title.trim();
+    if (!title || serviceTitles.has(title)) continue;
+    serviceTitles.add(title);
+    serviceOptions.push(title);
+  }
+  ["Planes de análisis", "Capacitaciones", "Asesoramiento Técnico", "Otro"].forEach((title) => {
+    if (!serviceTitles.has(title)) {
+      serviceTitles.add(title);
+      serviceOptions.push(title);
+    }
+  });
+  const requestedService = typeof searchParams?.service === "string" ? searchParams.service.trim() : "";
+  const initialService = requestedService
+    ? (serviceTitles.has(requestedService) ? requestedService : (serviceOptions.push(requestedService), requestedService))
+    : "";
   const whatsapp = whatsappHref(settings.whatsappNumber, WHATSAPP_MESSAGE);
 
   const contactItems = [
@@ -195,7 +216,7 @@ export default async function Home() {
                         href="#contacto"
                         className="btn btn-primary w-full sm:w-auto"
                       >
-                        Agendar diagnóstico
+                        Solicitar un diagnóstico
                         <ArrowRight className="h-[18px] w-[18px]" />
                       </a>
                       <Link href="/servicios" className="btn btn-ghost w-full sm:w-auto">
@@ -431,6 +452,70 @@ export default async function Home() {
         </section>
 
         <section
+          id="soluciones"
+          aria-labelledby="solutions-title"
+          className="pb-16 sm:pb-20 lg:pb-24"
+        >
+          <div className="shell">
+            <div className="section-head flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="max-w-[680px]">
+                <div className="eyebrow">Encuentre su solución</div>
+                <h2
+                  id="solutions-title"
+                  className="mt-4 font-display text-[clamp(36px,4.4vw,54px)] font-extrabold leading-[1.02] tracking-[-0.045em] text-ink"
+                >
+                  ¿Qué necesitás resolver?
+                </h2>
+                <p className="mt-4 max-w-[600px] text-[15px] leading-7 text-body">
+                  Elegí el camino según tu situación y llegá más rápido al servicio o la respuesta que necesitás.
+                </p>
+              </div>
+              <Link href="/preguntas-frecuentes" className="text-link pb-1">
+                Ver preguntas frecuentes
+                <ArrowRight />
+              </Link>
+            </div>
+
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
+              {[
+                {
+                  title: "Para elaboradores",
+                  description: "Habilitaciones, dirección técnica, inocuidad, calidad y documentación para operar con respaldo.",
+                  href: "/servicios?audiencia=elaboradores",
+                },
+                {
+                  title: "Para importadores",
+                  description: "Registro de productos, rotulado, LATU/SIGLA y requisitos para ingresar y comercializar alimentos.",
+                  href: "/servicios?audiencia=importadores",
+                },
+                {
+                  title: "Tengo una consulta puntual",
+                  description: "Buscá por trámite o revisá preguntas frecuentes antes de escribirnos.",
+                  href: "/buscar",
+                },
+              ].map((item) => (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="navy-surface navy-card group flex h-full flex-col p-6"
+                >
+                  <h3 className="font-display text-[24px] font-extrabold leading-[1.15] tracking-[-0.03em] text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 text-[13.5px] leading-6 text-navy-soft">
+                    {item.description}
+                  </p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-[12px] font-bold text-celeste transition group-hover:gap-2.5">
+                    Ver opciones
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section
           id="blog"
           aria-labelledby="blog-title"
           className="pb-16 sm:pb-20 lg:pb-24"
@@ -449,8 +534,8 @@ export default async function Home() {
                   {settings.homeBlogParagraph}
                 </p>
               </div>
-              <Link href="/preguntas-frecuentes" className="text-link pb-1">
-                Ver preguntas frecuentes
+              <Link href="/blog" className="text-link pb-1">
+                Ver todas las notas
                 <ArrowRight />
               </Link>
             </div>
@@ -528,7 +613,7 @@ export default async function Home() {
                   </div>
                 </div>
 
-                <ContactForm serviceOptions={serviceOptions} />
+                <ContactForm serviceOptions={serviceOptions} initialService={initialService} />
               </div>
             </div>
           </div>
@@ -542,7 +627,8 @@ export default async function Home() {
         target="_blank"
         rel="noopener"
         aria-label="Escribir a Kaizen por WhatsApp"
-        className="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#0b7a3b] text-white shadow-[0_16px_34px_-14px_rgba(11,122,59,.8)] transition hover:-translate-y-1 hover:bg-[#096331] sm:bottom-6 sm:right-6"
+        className="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#0b7a3b] text-white shadow-[0_16px_34px_-14px_rgba(11,122,59,.8)] transition hover:-translate-y-1 hover:bg-[#096331] sm:right-6"
+        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 1rem)" }}
       >
         <WhatsAppBrand className="h-8 w-8" />
       </a>

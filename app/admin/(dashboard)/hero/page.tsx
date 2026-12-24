@@ -5,6 +5,7 @@ import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent, sortTeam } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,9 @@ export default async function AdminHeroPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("hero.view", "/admin");
+  const canEdit = can(session, "hero.edit");
+  const canTeamEdit = can(session, "team.edit");
   const content = await getContent();
   const { hero } = content;
   const team = sortTeam(content.team);
@@ -28,6 +32,7 @@ export default async function AdminHeroPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canEdit ? (
       <form
         action={updateHero}
         className="rounded-[24px] border border-line bg-white p-5 sm:p-6"
@@ -116,17 +121,19 @@ export default async function AdminHeroPage({
                   <p className="mt-0.5 line-clamp-2 text-[10.5px] leading-4 text-muted">
                     {member.role}
                   </p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      name={`showInHero_${member.id}`}
-                      defaultChecked={member.showInHero}
-                      className="h-4 w-4"
-                    />
-                    <span className="text-[10.5px] font-semibold text-body">
-                      Mostrar en hero
-                    </span>
-                  </div>
+                  {canTeamEdit ? (
+                    <div className="mt-2 flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        name={`showInHero_${member.id}`}
+                        defaultChecked={member.showInHero}
+                        className="h-4 w-4"
+                      />
+                      <span className="text-[10.5px] font-semibold text-body">
+                        Mostrar en hero
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
               </label>
             ))}
@@ -149,6 +156,22 @@ export default async function AdminHeroPage({
           </SubmitButton>
         </div>
       </form>
+      ) : (
+        <div className="rounded-[24px] border border-line bg-white p-6">
+          <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-[#e8f1fa]">
+            <Image
+              src={hero.backgroundImage}
+              alt="Imagen de fondo del hero"
+              fill
+              sizes="(max-width: 1200px) 100vw, 1100px"
+              className="object-cover"
+            />
+          </div>
+          <p className="mt-4 text-[12px] text-body">
+            Tenés permiso para ver el hero pero no para editarlo.
+          </p>
+        </div>
+      )}
     </div>
   );
 }

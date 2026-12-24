@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createLead } from "@/lib/content";
+import { notifyNewLead } from "@/lib/notifications";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -55,6 +56,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const phoneDigits = phone.replace(/\D/g, "");
+  if (phoneDigits.length < 6 || !/^[0-9+()\s.-]+$/.test(phone)) {
+    return NextResponse.json(
+      { error: "Ingresá un teléfono o WhatsApp válido." },
+      { status: 400 },
+    );
+  }
+
   if (message.length < 5) {
     return NextResponse.json(
       { error: "Contanos brevemente en qué podemos ayudarte." },
@@ -62,6 +71,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const createdAt = new Date().toISOString();
   try {
     await createLead({ name, email, phone, company, service, message });
   } catch {
@@ -72,6 +82,12 @@ export async function POST(request: NextRequest) {
       },
       { status: 500 },
     );
+  }
+
+  try {
+    await notifyNewLead({ name, email, phone, company, service, message, createdAt });
+  } catch (error) {
+    console.error("[lead-notify]", error);
   }
 
   return NextResponse.json(

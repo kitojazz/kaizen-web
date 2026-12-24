@@ -14,12 +14,14 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { ArrowRight, ExternalLink, Plus, Save } from "@/components/icons";
 import { serviceIconOptions } from "@/components/service-icons";
+import { can, requirePermission } from "@/lib/auth";
 import {
   COMPANY_AUDIENCES,
   faqsForService,
   getContent,
   sortServices,
 } from "@/lib/content";
+import { moduleForServiceId, permissionKey } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +32,19 @@ export default async function AdminServiceDetailPage({
   params: { id: string };
   searchParams?: { notice?: string; message?: string };
 }) {
+  const special = moduleForServiceId(params.id);
+  const session = await requirePermission(
+    special ? permissionKey(special.key, "view") : "services.view",
+    "/admin",
+  );
+  const canEditService = can(
+    session,
+    special ? permissionKey(special.key, "edit") : "services.edit",
+  );
+  const canPublish = !special && can(session, "services.publish");
+  const canFaqCreate = can(session, "faqs.create");
+  const canFaqEdit = can(session, "faqs.edit");
+  const canFaqDelete = can(session, "faqs.delete");
   const content = await getContent();
   const service = content.services.find((item) => item.id === params.id);
   if (!service) notFound();
@@ -74,6 +89,7 @@ export default async function AdminServiceDetailPage({
         </Link>
       </div>
 
+      {canEditService ? (
       <form
         action={updateService}
         className="rounded-[24px] border border-line bg-white p-5 sm:p-6"
@@ -182,28 +198,32 @@ export default async function AdminServiceDetailPage({
                 className="field-input"
               />
             </div>
-            <div className="flex items-end pb-2">
-              <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
-                <input
-                  type="checkbox"
-                  name="featured"
-                  defaultChecked={service.featured}
-                  className="h-4 w-4"
-                />
-                Destacar en la portada
-              </label>
-            </div>
-            <div className="flex items-end pb-2">
-              <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
-                <input
-                  type="checkbox"
-                  name="visible"
-                  defaultChecked={service.visible}
-                  className="h-4 w-4"
-                />
-                Visible en el catálogo
-              </label>
-            </div>
+            {canPublish ? (
+              <>
+                <div className="flex items-end pb-2">
+                  <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      name="featured"
+                      defaultChecked={service.featured}
+                      className="h-4 w-4"
+                    />
+                    Destacar en la portada
+                  </label>
+                </div>
+                <div className="flex items-end pb-2">
+                  <label className="flex items-center gap-2 text-[12px] font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      name="visible"
+                      defaultChecked={service.visible}
+                      className="h-4 w-4"
+                    />
+                    Visible en el catálogo
+                  </label>
+                </div>
+              </>
+            ) : null}
             <div className="sm:col-span-2">
               <span className="field-label">Dirigido a</span>
               <div className="mt-2 flex flex-wrap gap-4">
@@ -398,6 +418,11 @@ export default async function AdminServiceDetailPage({
           </SubmitButton>
         </div>
       </form>
+      ) : (
+        <div className="rounded-[24px] border border-line bg-white p-6 text-[12px] text-body">
+          Tenés permiso para ver esta ficha pero no para editarla.
+        </div>
+      )}
 
       <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6">
         <div>
@@ -416,6 +441,7 @@ export default async function AdminServiceDetailPage({
             </p>
           ) : (
             faqs.map((faq) => (
+              canFaqEdit || canFaqDelete ? (
               <details
                 key={faq.id}
                 className="rounded-2xl border border-line bg-[#f9fcff] p-4"
@@ -423,6 +449,7 @@ export default async function AdminServiceDetailPage({
                 <summary className="cursor-pointer list-none text-[12.5px] font-bold text-ink [&::-webkit-details-marker]:hidden">
                   {faq.question}
                 </summary>
+                {canFaqEdit ? (
                 <form action={updateFaq} className="mt-3 space-y-3">
                   <input type="hidden" name="id" value={faq.id} />
                   <input type="hidden" name="redirectTo" value={redirectTo} />
@@ -477,6 +504,8 @@ export default async function AdminServiceDetailPage({
                     </SubmitButton>
                   </div>
                 </form>
+                ) : null}
+                {canFaqDelete ? (
                 <form action={deleteFaq} className="mt-3 border-t border-line pt-3">
                   <input type="hidden" name="id" value={faq.id} />
                   <input type="hidden" name="redirectTo" value={redirectTo} />
@@ -485,11 +514,18 @@ export default async function AdminServiceDetailPage({
                     message={`¿Eliminar la pregunta “${faq.question}”?`}
                   />
                 </form>
+                ) : null}
               </details>
+              ) : (
+                <div key={faq.id} className="rounded-2xl border border-line bg-[#f9fcff] p-4">
+                  <p className="text-[12.5px] font-bold text-ink">{faq.question}</p>
+                </div>
+              )
             ))
           )}
         </div>
 
+        {canFaqCreate ? (
         <details className="group mt-5 rounded-2xl border border-dashed border-line bg-white p-4">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-[12px] font-bold text-blue-text [&::-webkit-details-marker]:hidden">
             <Plus className="h-4 w-4" />
@@ -548,6 +584,7 @@ export default async function AdminServiceDetailPage({
             </div>
           </form>
         </details>
+        ) : null}
       </section>
 
       <Link href="/admin/servicios" className="text-link">

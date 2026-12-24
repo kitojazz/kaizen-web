@@ -10,6 +10,7 @@ import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent, sortTeamGallery } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,10 @@ export default async function AdminGalleryPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("gallery.view", "/admin");
+  const canCreate = can(session, "gallery.create");
+  const canEdit = can(session, "gallery.edit");
+  const canDelete = can(session, "gallery.delete");
   const content = await getContent();
   const images = sortTeamGallery(content.teamGallery);
 
@@ -32,6 +37,7 @@ export default async function AdminGalleryPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canCreate ? (
       <details
         id="nueva-foto"
         className="group rounded-[24px] border border-line bg-white"
@@ -95,6 +101,7 @@ export default async function AdminGalleryPage({
           </div>
         </form>
       </details>
+      ) : null}
 
       <div className="space-y-3">
         {images.length === 0 ? (
@@ -132,6 +139,7 @@ export default async function AdminGalleryPage({
                 </div>
               </div>
 
+              {canEdit ? (
               <details className="mt-4 border-t border-line pt-4">
                 <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-[#f9fcff] px-3.5 py-2 text-[10.5px] font-bold text-ink transition hover:border-[#bdd4ea] hover:bg-white [&::-webkit-details-marker]:hidden">
                   Editar fotografía
@@ -182,7 +190,10 @@ export default async function AdminGalleryPage({
                     </SubmitButton>
                   </div>
                 </form>
+              </details>
+              ) : null}
 
+              {canDelete ? (
                 <form action={deleteGalleryImage} className="mt-3 border-t border-line pt-3">
                   <input type="hidden" name="id" value={item.id} />
                   <DeleteButton
@@ -190,7 +201,7 @@ export default async function AdminGalleryPage({
                     message="¿Eliminar esta fotografía de la galería del equipo?"
                   />
                 </form>
-              </details>
+              ) : null}
             </article>
           ))
         )}

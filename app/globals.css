@@ -160,6 +160,25 @@ ul {
     display: none;
   }
 
+  .header-shell {
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .header-shell {
+      padding-inline: 32px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .header-shell {
+      padding-inline: 36px;
+    }
+  }
+
   .eyebrow {
     display: inline-flex;
     align-items: center;
@@ -291,7 +310,7 @@ ul {
     background: #fff;
     padding: 12px 14px;
     color: var(--ink);
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.4;
     transition:
       border-color 0.2s ease,
@@ -339,6 +358,7 @@ ul {
   .nav-link {
     position: relative;
     padding-block: 9px;
+    white-space: nowrap;
     color: #566477;
     font-size: 13.5px;
     font-weight: 600;
@@ -506,7 +526,8 @@ ul {
   }
 
   .trust-marquee:hover .trust-track,
-  .trust-marquee:focus-within .trust-track {
+  .trust-marquee:focus-within .trust-track,
+  .trust-marquee.is-paused .trust-track {
     animation-play-state: paused;
   }
 

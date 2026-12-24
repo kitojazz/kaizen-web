@@ -24,8 +24,7 @@ export const dynamic = "force-dynamic";
 
 async function getService(slug: string) {
   const content = await getContent();
-  const service =
-    content.services.find((item) => item.slug === slug && item.visible) ?? null;
+  const service = content.services.find((item) => item.slug === slug) ?? null;
   return { content, service };
 }
 
@@ -145,7 +144,7 @@ export default async function ServicePage({
                   {service.intro || service.shortDescription}
                 </p>
                 <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-                  <Link href="/#contacto" className="btn btn-primary">
+                  <Link href={`/?service=${encodeURIComponent(service.title)}#contacto`} className="btn btn-primary">
                     Consultar por este servicio
                     <ArrowRight className="h-[18px] w-[18px]" />
                   </Link>

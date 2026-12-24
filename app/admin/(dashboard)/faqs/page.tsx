@@ -5,6 +5,7 @@ import FaqCategoryInput from "@/components/admin/FaqCategoryInput";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent, groupFaqsByCategory, sortServices } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,10 @@ export default async function AdminFaqsPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("faqs.view", "/admin");
+  const canCreate = can(session, "faqs.create");
+  const canEdit = can(session, "faqs.edit");
+  const canDelete = can(session, "faqs.delete");
   const content = await getContent();
   const groups = groupFaqsByCategory(content.faqs);
   const services = sortServices(content.services);
@@ -34,6 +39,7 @@ export default async function AdminFaqsPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canCreate ? (
       <details
         id="nueva-pregunta"
         className="group rounded-[24px] border border-line bg-white"
@@ -131,6 +137,7 @@ export default async function AdminFaqsPage({
           </div>
         </form>
       </details>
+      ) : null}
 
       <datalist id="faq-categories">
         {categories.map((category) => (
@@ -161,7 +168,7 @@ export default async function AdminFaqsPage({
             <div className="mt-4 space-y-3">
               {faqs.map((faq) => {
                 const service = services.find((item) => item.id === faq.serviceId);
-                return (
+                return canEdit || canDelete ? (
                   <details
                     key={faq.id}
                     className="rounded-2xl border border-line bg-[#f9fcff] p-4"
@@ -173,6 +180,7 @@ export default async function AdminFaqsPage({
                         {" · "}Orden {faq.order}
                       </p>
                     </summary>
+                    {canEdit ? (
                     <form action={updateFaq} className="mt-4 space-y-3">
                       <input type="hidden" name="id" value={faq.id} />
                       <input type="hidden" name="redirectTo" value="/admin/faqs" />
@@ -245,6 +253,8 @@ export default async function AdminFaqsPage({
                         </SubmitButton>
                       </div>
                     </form>
+                    ) : null}
+                    {canDelete ? (
                     <form action={deleteFaq} className="mt-3 border-t border-line pt-3">
                       <input type="hidden" name="id" value={faq.id} />
                       <input type="hidden" name="redirectTo" value="/admin/faqs" />
@@ -253,8 +263,17 @@ export default async function AdminFaqsPage({
                         message={`¿Eliminar la pregunta “${faq.question}”?`}
                       />
                     </form>
+                    ) : null}
                   </details>
-                );
+                  ) : (
+                    <div key={faq.id} className="rounded-2xl border border-line bg-[#f9fcff] p-4">
+                      <p className="text-[12.5px] font-bold text-ink">{faq.question}</p>
+                      <p className="mt-1 text-[10.5px] text-muted">
+                        {service ? `Servicio: ${service.title}` : "Sin servicio asociado"}
+                        {" · "}Orden {faq.order}
+                      </p>
+                    </div>
+                  );
               })}
             </div>
           </section>

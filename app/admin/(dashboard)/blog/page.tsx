@@ -11,6 +11,7 @@ import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { ExternalLink, Plus, Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent, sortPosts } from "@/lib/content";
 import { formatDateLong, toDatetimeLocal } from "@/lib/utils";
 
@@ -21,6 +22,11 @@ export default async function AdminBlogPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("blog.view", "/admin");
+  const canCreate = can(session, "blog.create");
+  const canEdit = can(session, "blog.edit");
+  const canPublish = can(session, "blog.publish");
+  const canDelete = can(session, "blog.delete");
   const content = await getContent();
   const posts = sortPosts(content.posts);
   const now = toDatetimeLocal(new Date().toISOString());
@@ -35,6 +41,7 @@ export default async function AdminBlogPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canCreate ? (
       <details className="group rounded-[24px] border border-line bg-white">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
           <div>
@@ -125,17 +132,19 @@ export default async function AdminBlogPage({
                   className="field-input"
                 />
               </div>
-              <div className="flex items-end pb-2">
-                <label className="flex cursor-pointer items-center gap-2.5 text-[12px] font-semibold text-ink">
-                  <input
-                    type="checkbox"
-                    name="published"
-                    defaultChecked
-                    className="h-4 w-4 rounded border-line accent-[#0875e9]"
-                  />
-                  Publicar en el sitio
-                </label>
-              </div>
+              {canPublish ? (
+                <div className="flex items-end pb-2">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-[12px] font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      name="published"
+                      defaultChecked
+                      className="h-4 w-4 rounded border-line accent-[#0875e9]"
+                    />
+                    Publicar en el sitio
+                  </label>
+                </div>
+              ) : null}
               <div className="sm:col-span-2">
                 <label htmlFor="excerpt" className="field-label">
                   Bajada / descripción corta <span className="text-blue-text">*</span>
@@ -176,6 +185,7 @@ export default async function AdminBlogPage({
           </div>
         </form>
       </details>
+      ) : null}
 
       <div className="space-y-3">
         {posts.length === 0 ? (
@@ -236,6 +246,7 @@ export default async function AdminBlogPage({
                 </Link>
               </div>
 
+              {canEdit ? (
               <details className="mt-4 border-t border-line pt-4">
                 <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-[#f9fcff] px-3.5 py-2 text-[10.5px] font-bold text-ink transition hover:border-[#bdd4ea] hover:bg-white [&::-webkit-details-marker]:hidden">
                   Editar artículo
@@ -331,6 +342,7 @@ export default async function AdminBlogPage({
                           className="field-input"
                         />
                       </div>
+                      {canPublish ? (
                       <div className="flex items-end pb-2">
                         <label className="flex cursor-pointer items-center gap-2.5 text-[12px] font-semibold text-ink">
                           <input
@@ -342,6 +354,7 @@ export default async function AdminBlogPage({
                           Publicar en el sitio
                         </label>
                       </div>
+                      ) : null}
                       <div className="sm:col-span-2">
                         <label
                           htmlFor={`excerpt-${post.id}`}
@@ -384,7 +397,10 @@ export default async function AdminBlogPage({
                     </SubmitButton>
                   </div>
                 </form>
+              </details>
+              ) : null}
 
+              {canDelete ? (
                 <form action={deletePost} className="mt-3 border-t border-line pt-3">
                   <input type="hidden" name="id" value={post.id} />
                   <DeleteButton
@@ -392,7 +408,7 @@ export default async function AdminBlogPage({
                     message={`¿Eliminar “${post.title}”? Esta acción no se puede deshacer.`}
                   />
                 </form>
-              </details>
+              ) : null}
             </article>
           ))
         )}

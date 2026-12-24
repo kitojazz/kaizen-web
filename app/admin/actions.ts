@@ -1,14 +1,22 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
-  assertAdmin,
+  assertPermission,
+  assertSuperAdmin,
+  can,
+  clientIp,
   endSession,
+  getSession,
+  requireAdmin,
   startSession,
-  validateCredentials,
+  type AdminSession,
 } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
+import { getPool } from "@/lib/db";
+import { hashPassword, verifyPassword } from "@/lib/password";
+import { moduleForServiceId, permissionKey, type Action } from "@/lib/permissions";
 import {
   COMPANY_AUDIENCES,
   DEFAULT_SETTINGS,
@@ -131,18 +139,36 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Ocurrió un error inesperado.";
 }
 
-function clientIp() {
-  const forwarded = headers().get("x-forwarded-for");
-  return forwarded?.split(",")[0]?.trim() || "local";
+async function logContent(
+  session: AdminSession,
+  section: string,
+  action: Action | string,
+  target = "",
+) {
+  await logActivity({
+    actorId: session.id,
+    actorName: session.fullName,
+    actorEmail: session.email,
+    section,
+    action,
+    target,
+  });
+}
+
+function servicePermission(serviceId: string, action: Action) {
+  const special = moduleForServiceId(serviceId);
+  return permissionKey(special?.key ?? "services", action);
 }
 
 export async function loginAction(data: FormData) {
-  const email = text(data, "email");
+  const identifier = text(data, "email");
   const password = String(data.get("password") ?? "");
-  const key = `login:${clientIp()}`;
-  const limit = rateLimit(key, 6, 10 * 60_000);
+  const ip = clientIp();
+  const normalized = identifier.trim().toLowerCase();
+  const ipLimit = rateLimit(`login:ip:${ip}`, 20, 10 * 60_000);
+  const userLimit = rateLimit(`login:user:${ip}:${normalized}`, 6, 10 * 60_000);
 
-  if (!limit.allowed) {
+  if (!ipLimit.allowed || !userLimit.allowed) {
     redirectWith(
       "/admin/login",
       "error",
@@ -150,30 +176,81 @@ export async function loginAction(data: FormData) {
     );
   }
 
-  if (!email || !password) {
-    redirectWith("/admin/login", "error", "Ingresá tu correo y contraseña.");
+  if (!identifier || !password) {
+    redirectWith("/admin/login", "error", "Ingresá tu correo o usuario y contraseña.");
   }
 
-  if (!validateCredentials(email, password)) {
-    redirectWith(
-      "/admin/login",
-      "error",
-      "Las credenciales no son correctas.",
+  const [rows] = await getPool().query(
+    `SELECT id, first_name, last_name, username, email, password_hash,
+            is_active, failed_login_attempts, locked_until, must_change_password
+       FROM users
+      WHERE LOWER(email) = ? OR LOWER(username) = ?
+      LIMIT 1`,
+    [normalized, normalized],
+  );
+
+  const user = (rows as {
+    id: string;
+    first_name: string;
+    last_name: string;
+    username: string;
+    email: string;
+    password_hash: string | null;
+    is_active: number;
+    failed_login_attempts: number;
+    locked_until: string | Date | null;
+    must_change_password: number;
+  }[])[0];
+  const lockedUntil = user?.locked_until
+    ? new Date(`${String(user.locked_until).replace(" ", "T")}Z`).getTime()
+    : 0;
+
+  if (!user || !user.is_active || (lockedUntil && lockedUntil > Date.now())) {
+    redirectWith("/admin/login", "error", "Las credenciales no son correctas.");
+  }
+
+  const valid = await verifyPassword(password, user.password_hash);
+  if (!valid) {
+    const attempts = user.failed_login_attempts + 1;
+    const lock = attempts >= 5 ? new Date(Date.now() + 10 * 60_000) : null;
+    await getPool().query(
+      "UPDATE users SET failed_login_attempts = ?, locked_until = ? WHERE id = ?",
+      [lock ? attempts : attempts, lock, user.id],
     );
+    await logActivity({
+      actorId: user.id,
+      actorName: `${user.first_name} ${user.last_name}`.trim() || user.username,
+      actorEmail: user.email,
+      section: "seguridad",
+      action: "login_failed",
+      target: "",
+    });
+    redirectWith("/admin/login", "error", "Las credenciales no son correctas.");
   }
 
-  resetRateLimit(key);
-  await startSession(email);
-  redirect("/admin");
+  resetRateLimit(`login:user:${ip}:${normalized}`);
+  await startSession(user.id);
+  await logActivity({
+    actorId: user.id,
+    actorName: `${user.first_name} ${user.last_name}`.trim() || user.username,
+    actorEmail: user.email,
+    section: "seguridad",
+    action: "login",
+    target: "",
+  });
+  redirect(user.must_change_password ? "/admin/perfil?required=1" : "/admin");
 }
 
 export async function logoutAction() {
-  endSession();
+  const session = await getSession();
+  if (session) await logContent(session, "seguridad", "logout");
+  await endSession();
   redirect("/admin/login?notice=success&message=Sesi%C3%B3n%20cerrada");
 }
 
 export async function createTeamMember(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("team.create", "/admin/equipo");
+  await logContent(session, "team", "create");
   let error = "";
 
   try {
@@ -209,7 +286,8 @@ export async function createTeamMember(data: FormData) {
 }
 
 export async function updateTeamMember(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("team.edit", "/admin/equipo");
+  await logContent(session, "team", "edit", text(data, "id"));
   let error = "";
 
   try {
@@ -251,14 +329,16 @@ export async function updateTeamMember(data: FormData) {
 }
 
 export async function deleteTeamMember(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("team.delete", "/admin/equipo");
+  await logContent(session, "team", "delete", text(data, "id"));
   const id = text(data, "id");
   await removeTeamMember(id);
   redirectWith("/admin/equipo", "success", "Integrante eliminado.");
 }
 
 export async function createBrand(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("brands.create", "/admin/marcas");
+  await logContent(session, "brands", "create");
   let error = "";
 
   try {
@@ -287,7 +367,8 @@ export async function createBrand(data: FormData) {
 }
 
 export async function updateBrand(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("brands.edit", "/admin/marcas");
+  await logContent(session, "brands", "edit", text(data, "id"));
   let error = "";
 
   try {
@@ -320,14 +401,16 @@ export async function updateBrand(data: FormData) {
 }
 
 export async function deleteBrand(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("brands.delete", "/admin/marcas");
+  await logContent(session, "brands", "delete", text(data, "id"));
   const id = text(data, "id");
   await removeBrand(id);
   redirectWith("/admin/marcas", "success", "Marca eliminada.");
 }
 
 export async function createGalleryImage(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("gallery.create", "/admin/galeria");
+  await logContent(session, "gallery", "create");
   let error = "";
 
   try {
@@ -355,7 +438,8 @@ export async function createGalleryImage(data: FormData) {
 }
 
 export async function updateGalleryImage(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("gallery.edit", "/admin/galeria");
+  await logContent(session, "gallery", "edit", text(data, "id"));
   let error = "";
 
   try {
@@ -387,14 +471,17 @@ export async function updateGalleryImage(data: FormData) {
 }
 
 export async function deleteGalleryImage(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("gallery.delete", "/admin/galeria");
+  await logContent(session, "gallery", "delete", text(data, "id"));
   const id = text(data, "id");
   await removeTeamGalleryImage(id);
   redirectWith("/admin/galeria", "success", "Fotografía eliminada.");
 }
 
 export async function updateHero(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("hero.edit", "/admin/hero");
+  await logContent(session, "hero", "edit");
+  const canEditTeam = can(session, "team.edit");
   let error = "";
 
   try {
@@ -411,7 +498,7 @@ export async function updateHero(data: FormData) {
     // Las "imágenes de apoyo" del hero son las fotos de integrantes del equipo.
     // El admin selecciona qué integrantes se muestran (showInHero).
     const memberIds = data.getAll("memberId").map((value) => String(value));
-    if (memberIds.length > 0) {
+    if (canEditTeam && memberIds.length > 0) {
       for (const member of current.team) {
         const showInHero = data.get(`showInHero_${member.id}`) === "on";
         if (member.showInHero !== showInHero) {
@@ -434,7 +521,10 @@ export async function updateHero(data: FormData) {
 }
 
 export async function createPost(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("blog.create", "/admin/blog");
+  const wantsPublished = data.get("published") === "on";
+  if (wantsPublished) await assertPermission("blog.publish", "/admin/blog");
+  await logContent(session, "blog", "create");
   let error = "";
 
   try {
@@ -467,7 +557,7 @@ export async function createPost(data: FormData) {
       content: contentText,
       coverImage,
       coverAlt: text(data, "coverAlt") || title,
-      published: data.get("published") === "on",
+      published: wantsPublished,
       publishedAt: parseDate(text(data, "publishedAt"), now),
       createdAt: now,
       updatedAt: now,
@@ -483,7 +573,10 @@ export async function createPost(data: FormData) {
 }
 
 export async function updatePost(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("blog.edit", "/admin/blog");
+  const wantsPublished = data.get("published") === "on";
+  if (wantsPublished) await assertPermission("blog.publish", "/admin/blog");
+  await logContent(session, "blog", "edit", text(data, "id"));
   let error = "";
 
   try {
@@ -521,7 +614,7 @@ export async function updatePost(data: FormData) {
       content: contentText,
       coverImage,
       coverAlt: text(data, "coverAlt") || title,
-      published: data.get("published") === "on",
+      published: wantsPublished,
       publishedAt: parseDate(text(data, "publishedAt"), existing.publishedAt),
       updatedAt: new Date().toISOString(),
     });
@@ -534,14 +627,22 @@ export async function updatePost(data: FormData) {
 }
 
 export async function deletePost(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("blog.delete", "/admin/blog");
+  await logContent(session, "blog", "delete", text(data, "id"));
   const id = text(data, "id");
   await removePost(id);
   redirectWith("/admin/blog", "success", "Artículo eliminado.");
 }
 
 export async function createService(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("services.create", "/admin/servicios");
+  const canPublish = can(session, "services.publish");
+  const visible = canPublish && data.get("visible") === "on";
+  const featured = canPublish && data.get("featured") === "on";
+  if (data.get("visible") === "on" && !canPublish) {
+    await assertPermission("services.publish", "/admin/servicios");
+  }
+  await logContent(session, "services", "create");
   let error = "";
 
   try {
@@ -587,8 +688,8 @@ export async function createService(data: FormData) {
       keywords: text(data, "keywords"),
       ctaLabel: text(data, "ctaLabel") || "Consultar",
       ctaHref: safeHref(text(data, "ctaHref") || "#contacto"),
-      featured: data.get("featured") === "on",
-      visible: data.get("visible") === "on",
+      featured,
+      visible,
       audiences: parseAudiences(data),
       seoTitle: text(data, "seoTitle"),
       seoDescription: text(data, "seoDescription"),
@@ -605,8 +706,14 @@ export async function createService(data: FormData) {
 }
 
 export async function updateService(data: FormData) {
-  assertAdmin();
+  const requestedId = text(data, "id");
+  const special = moduleForServiceId(requestedId);
+  const session = special
+    ? await assertPermission(permissionKey(special.key, "edit"), special.navHref)
+    : await assertPermission("services.edit", "/admin/servicios");
+  await logContent(session, special?.key ?? "services", "edit", requestedId);
   let error = "";
+  const canPublish = can(session, special ? permissionKey(special.key, "publish") : "services.publish");
 
   try {
     const id = requireValue(text(data, "id"), "servicio");
@@ -640,10 +747,15 @@ export async function updateService(data: FormData) {
       suffix += 1;
     }
 
+    const wantsVisible = data.get("visible") === "on";
+    if (wantsVisible && !can(session, "services.publish") && !special) {
+      await assertPermission("services.publish", "/admin/servicios");
+    }
+
     await saveService({
       ...existing,
       slug,
-      category: text(data, "category"),
+      category: special ? existing.category : text(data, "category"),
       title,
       shortDescription,
       description,
@@ -658,12 +770,12 @@ export async function updateService(data: FormData) {
       keywords: text(data, "keywords"),
       ctaLabel: text(data, "ctaLabel") || "Consultar",
       ctaHref: safeHref(text(data, "ctaHref") || "#contacto"),
-      featured: data.get("featured") === "on",
-      visible: data.get("visible") === "on",
-      audiences: parseAudiences(data),
+      featured: special ? existing.featured : canPublish ? data.get("featured") === "on" : existing.featured,
+      visible: special ? existing.visible : canPublish ? wantsVisible : existing.visible,
+      audiences: special ? existing.audiences : parseAudiences(data),
       seoTitle: text(data, "seoTitle"),
       seoDescription: text(data, "seoDescription"),
-      order: numberValue(data, "order", existing.order),
+      order: special ? existing.order : numberValue(data, "order", existing.order),
     });
   } catch (caught) {
     error = errorMessage(caught);
@@ -674,14 +786,23 @@ export async function updateService(data: FormData) {
 }
 
 export async function deleteService(data: FormData) {
-  assertAdmin();
   const id = text(data, "id");
+  if (moduleForServiceId(id)) {
+    redirectWith(
+      "/admin/servicios",
+      "error",
+      "Las páginas internas no se pueden eliminar desde el catálogo.",
+    );
+  }
+  const session = await assertPermission("services.delete", "/admin/servicios");
+  await logContent(session, "services", "delete", id);
   await removeService(id);
   redirectWith("/admin/servicios", "success", "Servicio eliminado.");
 }
 
 export async function createServiceCategory(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("service_categories.create", "/admin/categorias");
+  await logContent(session, "service_categories", "create");
   let error = "";
 
   try {
@@ -701,7 +822,8 @@ export async function createServiceCategory(data: FormData) {
 }
 
 export async function updateServiceCategory(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("service_categories.edit", "/admin/categorias");
+  await logContent(session, "service_categories", "edit", text(data, "id"));
   let error = "";
 
   try {
@@ -728,7 +850,8 @@ export async function updateServiceCategory(data: FormData) {
 }
 
 export async function deleteServiceCategory(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("service_categories.delete", "/admin/categorias");
+  await logContent(session, "service_categories", "delete", text(data, "id"));
   let error = "";
   let affected = 0;
 
@@ -754,7 +877,8 @@ export async function deleteServiceCategory(data: FormData) {
 }
 
 export async function createFaq(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("faqs.create", adminPath(text(data, "redirectTo"), "/admin/faqs"));
+  await logContent(session, "faqs", "create");
   let error = "";
   const serviceId = text(data, "serviceId");
   const back = adminPath(text(data, "redirectTo"), "/admin/faqs");
@@ -780,7 +904,8 @@ export async function createFaq(data: FormData) {
 }
 
 export async function updateFaq(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("faqs.edit", adminPath(text(data, "redirectTo"), "/admin/faqs"));
+  await logContent(session, "faqs", "edit", text(data, "id"));
   let error = "";
   const back = adminPath(text(data, "redirectTo"), "/admin/faqs");
 
@@ -811,7 +936,8 @@ export async function updateFaq(data: FormData) {
 }
 
 export async function deleteFaq(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("faqs.delete", adminPath(text(data, "redirectTo"), "/admin/faqs"));
+  await logContent(session, "faqs", "delete", text(data, "id"));
   const id = text(data, "id");
   await removeFaq(id);
   redirectWith(
@@ -822,7 +948,8 @@ export async function deleteFaq(data: FormData) {
 }
 
 export async function updateSettings(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("settings.edit", "/admin/sitio");
+  await logContent(session, "settings", "edit");
   let error = "";
 
   try {
@@ -892,14 +1019,16 @@ export async function updateSettings(data: FormData) {
 }
 
 export async function toggleLeadStatus(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("leads.edit", "/admin/mensajes");
+  await logContent(session, "leads", "edit", text(data, "id"));
   const id = text(data, "id");
   await toggleLead(id);
   redirectWith("/admin/mensajes", "success", "Estado del mensaje actualizado.");
 }
 
 export async function deleteLead(data: FormData) {
-  assertAdmin();
+  const session = await assertPermission("leads.delete", "/admin/mensajes");
+  await logContent(session, "leads", "delete", text(data, "id"));
   const id = text(data, "id");
   await removeLead(id);
   redirectWith("/admin/mensajes", "success", "Mensaje eliminado.");

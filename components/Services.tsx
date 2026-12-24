@@ -58,9 +58,7 @@ export default function Services({
     return services.filter((service) => matchesServiceQuery(service, normalizedQuery));
   }, [normalizedQuery, services]);
 
-  const visibleMiniServices = miniServices.filter((mini) =>
-    services.some((service) => mini.href === `/servicios/${service.slug}`),
-  );
+  const visibleMiniServices = miniServices;
 
   const handleChip = (chip: string) => {
     const next = activeChip === chip ? "" : chip;
@@ -175,7 +173,7 @@ export default function Services({
               ? `${filteredServices.length} ${
                   filteredServices.length === 1 ? "servicio encontrado" : "servicios encontrados"
                 }`
-              : `${services.length} servicios con ficha propia`}
+              : `${services.length} servicios principales`}
           </p>
         </div>
 
@@ -273,10 +271,14 @@ export default function Services({
                 aria-label={`Ir al servicio ${index + 1}: ${service.title}`}
                 aria-current={activeServiceIndex === index}
                 onClick={() => goToService(index)}
-                className={`h-2 rounded-full transition-all ${
-                  activeServiceIndex === index ? "w-6 bg-blue" : "w-2 bg-[#b9c8da]"
-                }`}
-              />
+                className="grid h-11 w-11 place-items-center"
+              >
+                <span
+                  className={`h-2 rounded-full transition-all ${
+                    activeServiceIndex === index ? "w-6 bg-blue" : "w-2 bg-[#b9c8da]"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         )}

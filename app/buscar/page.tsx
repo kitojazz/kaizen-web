@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import { getServiceIcon } from "@/components/service-icons";
 import { ArrowRight, Search, Sparkle } from "@/components/icons";
 import { getContent } from "@/lib/content";
-import { searchAll, searchChips } from "@/lib/search";
+import { isSearchableService, searchAll, searchChips } from "@/lib/search";
 
 export const dynamic = "force-dynamic";
 

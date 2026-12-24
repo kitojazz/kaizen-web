@@ -10,6 +10,7 @@ const {
   seedBrandsAndGallery,
   seedServicePages,
 } = require("./seed");
+const { seedUsers } = require("./seed-users");
 
 const MIGRATIONS_DIR = path.join(__dirname, "migrations");
 const LOCK_NAME = "kaizen_migrations";
@@ -49,6 +50,7 @@ async function migrate({ log = console.log } = {}) {
     await seedInitialContent(connection, { log });
     await seedBrandsAndGallery(connection, { log });
     await seedServicePages(connection, { log });
+    await seedUsers(connection, { log });
     await connection.query("SELECT RELEASE_LOCK(?)", [LOCK_NAME]);
   } finally {
     await connection.end();

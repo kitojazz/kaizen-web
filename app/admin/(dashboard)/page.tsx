@@ -11,6 +11,7 @@ import {
   Tag,
   Users,
 } from "@/components/icons";
+import { requireAdmin } from "@/lib/auth";
 import { getContent } from "@/lib/content";
 import { formatDateTime } from "@/lib/utils";
 
@@ -21,9 +22,43 @@ export default async function AdminDashboardPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requireAdmin();
   const content = await getContent();
+  const can = (key: string) => session.isSuperAdmin || session.permissions.has(key);
   const unread = content.leads.filter((lead) => lead.status === "new");
   const published = content.posts.filter((post) => post.published);
+
+  if (!session.isSuperAdmin && session.permissions.size === 0) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Panel general"
+          title={`Hola, ${session.firstName}`}
+          description="Tu cuenta todavía no tiene permisos asignados."
+        />
+        <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
+        <div className="rounded-[24px] border border-line bg-white p-8 text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-mist text-blue">
+            <Inbox className="h-7 w-7" />
+          </span>
+          <h2 className="mt-4 font-display text-[20px] font-extrabold tracking-[-0.03em] text-ink">
+            Necesitás permisos para acceder al panel
+          </h2>
+          <p className="mx-auto mt-2 max-w-[460px] text-[12px] leading-5 text-body">
+            Comunicáte con el administrador principal para que habilite las secciones y acciones
+            que correspondan a tu rol. Podés actualizar tus datos personales desde «Mi perfil».
+          </p>
+          <Link
+            href="/admin/perfil"
+            className="btn btn-primary mt-5 inline-flex items-center gap-2"
+          >
+            Ir a Mi perfil
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const stats = [
     {
@@ -32,6 +67,7 @@ export default async function AdminDashboardPage({
       detail: "En la sección Nosotros",
       href: "/admin/equipo",
       icon: Users,
+      permission: "team.view",
     },
     {
       label: "Marcas",
@@ -39,6 +75,7 @@ export default async function AdminDashboardPage({
       detail: "En el carrusel de la portada",
       href: "/admin/marcas",
       icon: Tag,
+      permission: "brands.view",
     },
     {
       label: "Fotos de galería",
@@ -46,6 +83,7 @@ export default async function AdminDashboardPage({
       detail: "En el carrusel del equipo",
       href: "/admin/galeria",
       icon: ImageIcon,
+      permission: "gallery.view",
     },
     {
       label: "Artículos",
@@ -53,6 +91,7 @@ export default async function AdminDashboardPage({
       detail: `${published.length} publicados`,
       href: "/admin/blog",
       icon: FileText,
+      permission: "blog.view",
     },
     {
       label: "Servicios",
@@ -60,6 +99,7 @@ export default async function AdminDashboardPage({
       detail: "Visibles en el sitio",
       href: "/admin/servicios",
       icon: Layers,
+      permission: "services.view",
     },
     {
       label: "Categorías",
@@ -67,6 +107,7 @@ export default async function AdminDashboardPage({
       detail: "Pestañas de servicios",
       href: "/admin/categorias",
       icon: Tag,
+      permission: "service_categories.view",
     },
     {
       label: "Mensajes nuevos",
@@ -74,8 +115,9 @@ export default async function AdminDashboardPage({
       detail: `${content.leads.length} recibidos en total`,
       href: "/admin/mensajes",
       icon: Inbox,
+      permission: "leads.view",
     },
-  ];
+  ].filter((stat) => can(stat.permission));
 
   return (
     <div className="space-y-7">
@@ -113,6 +155,7 @@ export default async function AdminDashboardPage({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.15fr_.85fr]">
+        {can("leads.view") ? (
         <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -164,8 +207,10 @@ export default async function AdminDashboardPage({
             )}
           </div>
         </section>
+        ) : null}
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+        <div className={`grid gap-3 sm:grid-cols-2 ${can("leads.view") ? "lg:grid-cols-1" : "lg:grid-cols-3"}`}>
+          {can("hero.view") ? (
           <Link
             href="/admin/hero"
             className="group flex items-start gap-4 rounded-[22px] border border-line bg-navy p-5 text-white transition hover:border-[#28425f]"
@@ -184,6 +229,8 @@ export default async function AdminDashboardPage({
               </span>
             </div>
           </Link>
+          ) : null}
+          {can("team.view") ? (
           <Link
             href="/admin/equipo"
             className="group flex items-start gap-4 rounded-[22px] border border-line bg-white p-5 transition hover:border-[#bdd4ea]"
@@ -202,6 +249,8 @@ export default async function AdminDashboardPage({
               </span>
             </div>
           </Link>
+          ) : null}
+          {can("settings.view") ? (
           <Link
             href="/admin/sitio"
             className="group flex items-start gap-4 rounded-[22px] border border-line bg-white p-5 transition hover:border-[#bdd4ea]"
@@ -220,6 +269,7 @@ export default async function AdminDashboardPage({
               </span>
             </div>
           </Link>
+          ) : null}
         </div>
       </div>
     </div>

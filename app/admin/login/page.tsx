@@ -15,12 +15,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function LoginPage({
+export default async function LoginPage({
   searchParams,
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
-  if (isAdmin()) redirect("/admin");
+  if (await isAdmin()) redirect("/admin");
 
   return (
     <main className="grid min-h-screen place-items-center bg-[linear-gradient(145deg,#eaf4ff_0%,#f8fbff_52%,#e5f0fc_100%)] px-5 py-10">
@@ -68,12 +68,12 @@ export default function LoginPage({
           <form action={loginAction} className="mt-5 space-y-4">
             <div>
               <label htmlFor="email" className="field-label">
-                Correo electrónico
+                Correo electrónico o nombre de usuario
               </label>
               <input
                 id="email"
                 name="email"
-                type="email"
+                type="text"
                 autoComplete="username"
                 required
                 placeholder="nombre@kaizen.com.uy"
@@ -103,7 +103,16 @@ export default function LoginPage({
             </SubmitButton>
           </form>
 
-          <p className="mt-5 text-center text-[10.5px] leading-5 text-muted">
+          <div className="mt-4 text-center">
+            <Link
+              href="/admin/recuperar"
+              className="text-[11px] font-semibold text-blue-text transition hover:underline"
+            >
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
+
+          <p className="mt-3 text-center text-[10.5px] leading-5 text-muted">
             Este acceso está reservado para el equipo autorizado.
           </p>
         </div>

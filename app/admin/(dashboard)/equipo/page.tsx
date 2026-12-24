@@ -10,6 +10,7 @@ import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent, sortTeam } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,10 @@ export default async function AdminTeamPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("team.view", "/admin");
+  const canCreate = can(session, "team.create");
+  const canEdit = can(session, "team.edit");
+  const canDelete = can(session, "team.delete");
   const content = await getContent();
   const team = sortTeam(content.team);
 
@@ -32,6 +37,7 @@ export default async function AdminTeamPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canCreate ? (
       <details
         id="nuevo-integrante"
         className="group rounded-[24px] border border-line bg-white"
@@ -150,6 +156,7 @@ export default async function AdminTeamPage({
           </div>
         </form>
       </details>
+      ) : null}
 
       <div className="space-y-3">
         {team.length === 0 ? (
@@ -190,6 +197,7 @@ export default async function AdminTeamPage({
                 </div>
               </div>
 
+              {canEdit ? (
               <details className="mt-4 border-t border-line pt-4">
                 <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-[#f9fcff] px-3.5 py-2 text-[10.5px] font-bold text-ink transition hover:border-[#bdd4ea] hover:bg-white [&::-webkit-details-marker]:hidden">
                   Editar integrante
@@ -295,7 +303,10 @@ export default async function AdminTeamPage({
                     </SubmitButton>
                   </div>
                 </form>
+              </details>
+              ) : null}
 
+              {canDelete ? (
                 <form action={deleteTeamMember} className="mt-3 border-t border-line pt-3">
                   <input type="hidden" name="id" value={member.id} />
                   <DeleteButton
@@ -303,7 +314,7 @@ export default async function AdminTeamPage({
                     message={`¿Eliminar a ${member.name} del equipo?`}
                   />
                 </form>
-              </details>
+              ) : null}
             </article>
           ))
         )}

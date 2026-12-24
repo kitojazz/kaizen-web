@@ -10,6 +10,7 @@ import ImageField from "@/components/admin/ImageField";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent, sortBrands } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,10 @@ export default async function AdminBrandsPage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("brands.view", "/admin");
+  const canCreate = can(session, "brands.create");
+  const canEdit = can(session, "brands.edit");
+  const canDelete = can(session, "brands.delete");
   const content = await getContent();
   const brands = sortBrands(content.brands);
 
@@ -32,6 +37,7 @@ export default async function AdminBrandsPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canCreate ? (
       <details
         id="nueva-marca"
         className="group rounded-[24px] border border-line bg-white"
@@ -96,6 +102,7 @@ export default async function AdminBrandsPage({
           </div>
         </form>
       </details>
+      ) : null}
 
       <div className="space-y-3">
         {brands.length === 0 ? (
@@ -130,6 +137,7 @@ export default async function AdminBrandsPage({
                 </div>
               </div>
 
+              {canEdit ? (
               <details className="mt-4 border-t border-line pt-4">
                 <summary className="flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-line bg-[#f9fcff] px-3.5 py-2 text-[10.5px] font-bold text-ink transition hover:border-[#bdd4ea] hover:bg-white [&::-webkit-details-marker]:hidden">
                   Editar marca
@@ -180,7 +188,10 @@ export default async function AdminBrandsPage({
                     </SubmitButton>
                   </div>
                 </form>
+              </details>
+              ) : null}
 
+              {canDelete ? (
                 <form action={deleteBrand} className="mt-3 border-t border-line pt-3">
                   <input type="hidden" name="id" value={brand.id} />
                   <DeleteButton
@@ -188,7 +199,7 @@ export default async function AdminBrandsPage({
                     message={`¿Eliminar a ${brand.name} del carrusel de marcas?`}
                   />
                 </form>
-              </details>
+              ) : null}
             </article>
           ))
         )}

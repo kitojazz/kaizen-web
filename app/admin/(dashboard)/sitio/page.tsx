@@ -9,6 +9,7 @@ import DeleteButton from "@/components/admin/DeleteButton";
 import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
+import { can, requirePermission } from "@/lib/auth";
 import { getContent, sortFaqs } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,11 @@ export default async function AdminSitePage({
 }: {
   searchParams?: { notice?: string; message?: string };
 }) {
+  const session = await requirePermission("settings.view", "/admin");
+  const canEditSettings = can(session, "settings.edit");
+  const canFaqCreate = can(session, "faqs.create");
+  const canFaqEdit = can(session, "faqs.edit");
+  const canFaqDelete = can(session, "faqs.delete");
   const content = await getContent();
   const { settings } = content;
   const faqs = sortFaqs(content.faqs.filter((faq) => !faq.serviceId));
@@ -32,6 +38,7 @@ export default async function AdminSitePage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
+      {canEditSettings ? (
       <form
         action={updateSettings}
         className="rounded-[24px] border border-line bg-white p-5 sm:p-6"
@@ -637,6 +644,11 @@ export default async function AdminSitePage({
           </SubmitButton>
         </div>
       </form>
+      ) : (
+        <div className="rounded-[24px] border border-line bg-white p-6 text-[12px] text-body">
+          Tenés permiso para ver los textos del sitio pero no para editarlos.
+        </div>
+      )}
 
       <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6">
         <div>
@@ -656,6 +668,7 @@ export default async function AdminSitePage({
             </p>
           ) : (
             faqs.map((faq) => (
+              canFaqEdit || canFaqDelete ? (
               <details
                 key={faq.id}
                 className="rounded-2xl border border-line bg-[#f9fcff] p-4"
@@ -663,6 +676,7 @@ export default async function AdminSitePage({
                 <summary className="cursor-pointer list-none text-[12.5px] font-bold text-ink [&::-webkit-details-marker]:hidden">
                   {faq.question}
                 </summary>
+                {canFaqEdit ? (
                 <form action={updateFaq} className="mt-3 space-y-3">
                   <input type="hidden" name="id" value={faq.id} />
                   <input type="hidden" name="redirectTo" value="/admin/sitio" />
@@ -703,6 +717,8 @@ export default async function AdminSitePage({
                     </SubmitButton>
                   </div>
                 </form>
+                ) : null}
+                {canFaqDelete ? (
                 <form action={deleteFaq} className="mt-3 border-t border-line pt-3">
                   <input type="hidden" name="id" value={faq.id} />
                   <input type="hidden" name="redirectTo" value="/admin/sitio" />
@@ -711,11 +727,18 @@ export default async function AdminSitePage({
                     message={`¿Eliminar la pregunta “${faq.question}”?`}
                   />
                 </form>
+                ) : null}
               </details>
+              ) : (
+                <div key={faq.id} className="rounded-2xl border border-line bg-[#f9fcff] p-4">
+                  <p className="text-[12.5px] font-bold text-ink">{faq.question}</p>
+                </div>
+              )
             ))
           )}
         </div>
 
+        {canFaqCreate ? (
         <details className="group mt-5 rounded-2xl border border-dashed border-line bg-white p-4">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-[12px] font-bold text-blue-text [&::-webkit-details-marker]:hidden">
             <Plus className="h-4 w-4" />
@@ -761,6 +784,7 @@ export default async function AdminSitePage({
             </div>
           </form>
         </details>
+        ) : null}
       </section>
     </div>
   );
