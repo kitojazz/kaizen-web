@@ -205,8 +205,17 @@ export async function loginAction(data: FormData) {
     ? new Date(`${String(user.locked_until).replace(" ", "T")}Z`).getTime()
     : 0;
 
-  if (!user || !user.is_active || (lockedUntil && lockedUntil > Date.now())) {
+  if (!user || !user.is_active) {
     redirectWith("/admin/login", "error", "Las credenciales no son correctas.");
+  }
+
+  if (lockedUntil && lockedUntil > Date.now()) {
+    const minutes = Math.max(1, Math.ceil((lockedUntil - Date.now()) / 60_000));
+    redirectWith(
+      "/admin/login",
+      "error",
+      `Cuenta bloqueada temporalmente por intentos fallidos. Probá de nuevo en ${minutes} minuto${minutes === 1 ? "" : "s"}.`,
+    );
   }
 
   const valid = await verifyPassword(password, user.password_hash);
