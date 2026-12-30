@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 
 export default function ConfirmActionButton({
   message,
@@ -13,15 +14,19 @@ export default function ConfirmActionButton({
   pendingText?: string;
   children: ReactNode;
 }) {
-  const [pending, setPending] = useState(false);
+  const { pending } = useFormStatus();
+  const [confirmed, setConfirmed] = useState(false);
 
   return (
     <button
       type="submit"
       disabled={pending}
       onClick={(event) => {
-        if (!window.confirm(message)) event.preventDefault();
-        else setPending(true);
+        if (!confirmed && !window.confirm(message)) {
+          event.preventDefault();
+          return;
+        }
+        setConfirmed(true);
       }}
       className={className}
     >

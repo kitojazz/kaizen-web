@@ -35,7 +35,9 @@ import { rateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 type NoticeKind = "success" | "error";
 
-export type CreateUserFormState = { message: string } | null;
+export type ActionFormState = { message: string } | null;
+export type CreateUserFormState = ActionFormState;
+export type UpdateUserFormState = ActionFormState;
 
 function text(data: FormData, key: string) {
   return String(data.get(key) ?? "").trim();
@@ -261,7 +263,10 @@ export async function createUserAction(
   }
 }
 
-export async function updateUserAction(data: FormData) {
+export async function updateUserAction(
+  _prevState: UpdateUserFormState,
+  data: FormData,
+): Promise<UpdateUserFormState> {
   const session = await assertSuperAdmin();
   const id = text(data, "id");
   const firstName = text(data, "firstName");
@@ -326,11 +331,9 @@ export async function updateUserAction(data: FormData) {
     );
   } catch (caught) {
     rethrowRedirect(caught);
-    redirectWith(
-      "/admin/usuarios",
-      "error",
-      caught instanceof Error ? caught.message : "No se pudo actualizar el usuario.",
-    );
+    return {
+      message: caught instanceof Error ? caught.message : "No se pudo actualizar el usuario.",
+    };
   }
 }
 

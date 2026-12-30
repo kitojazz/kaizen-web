@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { revokeUserSessionsAction, updateUserAction } from "@/app/admin/users-actions";
+import { revokeUserSessionsAction } from "@/app/admin/users-actions";
 import AdminNotice from "@/components/admin/AdminNotice";
 import ConfirmActionButton from "@/components/admin/ConfirmActionButton";
+import EditUserForm from "@/components/admin/EditUserForm";
 import PageHeader from "@/components/admin/PageHeader";
-import PermissionMatrix from "@/components/admin/PermissionMatrix";
-import SubmitButton from "@/components/admin/SubmitButton";
 import { ArrowRight } from "@/components/icons";
 import { requireSuperAdmin } from "@/lib/auth";
-import { PERMISSION_MODULES } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/utils";
 import { getUserById, listUsers, listUserSessions } from "@/lib/users";
 
@@ -27,9 +25,13 @@ export default async function AdminUserDetailPage({
   const sessions = user.activeSessions > 0 ? await listUserSessions(user.id) : [];
   const isSuper = user.isSuperAdmin;
   const allUsers = await listUsers();
-  const employees = allUsers.filter(
-    (item) => item.id !== user.id && !item.isSuperAdmin,
-  );
+  const employees = allUsers
+    .filter((item) => item.id !== user.id && !item.isSuperAdmin)
+    .map((employee) => ({
+      id: employee.id,
+      label: `${employee.firstName} ${employee.lastName} (${employee.username})`,
+      permissions: employee.permissions,
+    }));
 
   return (
     <div className="space-y-7">
@@ -53,106 +55,7 @@ export default async function AdminUserDetailPage({
 
       <AdminNotice notice={searchParams?.notice} message={searchParams?.message} />
 
-      <form action={updateUserAction} className="space-y-6">
-        <input type="hidden" name="id" value={user.id} />
-
-        <section className="rounded-[24px] border border-line bg-white p-5 sm:p-6">
-          <h2 className="font-display text-[16px] font-extrabold text-ink">
-            Datos de la cuenta
-          </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="edit-firstName" className="field-label">
-                Nombre
-              </label>
-              <input
-                id="edit-firstName"
-                name="firstName"
-                required
-                defaultValue={user.firstName}
-                className="field-input"
-              />
-            </div>
-            <div>
-              <label htmlFor="edit-lastName" className="field-label">
-                Apellido
-              </label>
-              <input
-                id="edit-lastName"
-                name="lastName"
-                defaultValue={user.lastName}
-                className="field-input"
-              />
-            </div>
-            <div>
-              <label htmlFor="edit-username" className="field-label">
-                Nombre de usuario
-              </label>
-              <input
-                id="edit-username"
-                name="username"
-                required
-                defaultValue={user.username}
-                className="field-input"
-              />
-            </div>
-            <div>
-              <label htmlFor="edit-email" className="field-label">
-                Correo electrónico
-              </label>
-              <input
-                id="edit-email"
-                name="email"
-                type="email"
-                required
-                defaultValue={user.email}
-                className="field-input"
-              />
-            </div>
-          </div>
-          <p className="mt-3 text-[10.5px] text-muted">
-            Rol: {isSuper ? "Super Admin" : "Empleado"} · Estado: {user.isActive ? "Activo" : "Inactivo"} ·
-            Creado: {formatDateTime(user.createdAt)} · Último acceso:{" "}
-            {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : "Nunca"}
-          </p>
-        </section>
-
-        <section className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-[16px] font-extrabold text-ink">
-                Matriz de permisos
-              </h2>
-              <p className="mt-0.5 text-[11px] text-muted">
-                {isSuper
-                  ? "El Super Admin tiene todos los permisos de forma permanente."
-                  : "Cada casilla habilita una acción concreta sobre una sección del panel."}
-              </p>
-            </div>
-          </div>
-
-          <PermissionMatrix
-            modules={PERMISSION_MODULES}
-            initialPermissions={isSuper ? [] : user.permissions}
-            disabled={isSuper}
-            employees={employees.map((employee) => ({
-              id: employee.id,
-              label: `${employee.firstName} ${employee.lastName} (${employee.username})`,
-              permissions: employee.permissions,
-            }))}
-          />
-        </section>
-
-        {!isSuper ? (
-          <ConfirmActionButton
-            message="¿Guardar los permisos actualizados? Los cambios se aplicarán de inmediato, incluso si el usuario tiene una sesión abierta."
-            className="btn btn-primary"
-            pendingText="Guardando..."
-          >
-            Guardar usuario y permisos
-          </ConfirmActionButton>
-        ) : null}
-      </form>
+      <EditUserForm user={user} employees={employees} />
 
       {sessions.length > 0 ? (
         <section className="space-y-3 rounded-[24px] border border-line bg-white p-5 sm:p-6">
