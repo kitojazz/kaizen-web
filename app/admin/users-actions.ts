@@ -35,11 +35,18 @@ import { rateLimit, resetRateLimit } from "@/lib/rate-limit";
 
 type NoticeKind = "success" | "error";
 
+export type CreateUserFormState = { message: string } | null;
+
 function text(data: FormData, key: string) {
   return String(data.get(key) ?? "").trim();
 }
 
-function redirectWith(path: string, kind: NoticeKind, message: string, extra = "") {
+function redirectWith(
+  path: string,
+  kind: NoticeKind,
+  message: string,
+  extra = "",
+): never {
   redirect(`${path}?notice=${kind}&message=${encodeURIComponent(message)}${extra}`);
 }
 
@@ -109,7 +116,10 @@ async function assertUniqueUserFields(
   }
 }
 
-export async function createUserAction(data: FormData) {
+export async function createUserAction(
+  _prevState: CreateUserFormState,
+  data: FormData,
+): Promise<CreateUserFormState> {
   const session = await assertSuperAdmin();
   const mode = text(data, "mode") === "invite" ? "invite" : "direct";
   const firstName = text(data, "firstName");
@@ -245,11 +255,9 @@ export async function createUserAction(data: FormData) {
     );
   } catch (caught) {
     rethrowRedirect(caught);
-    redirectWith(
-      "/admin/usuarios",
-      "error",
-      caught instanceof Error ? caught.message : "No se pudo crear el usuario.",
-    );
+    return {
+      message: caught instanceof Error ? caught.message : "No se pudo crear el usuario.",
+    };
   }
 }
 

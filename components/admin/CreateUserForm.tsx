@@ -1,14 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFormState } from "react-dom";
 import { PERMISSION_MODULES } from "@/lib/permissions";
 import PermissionMatrix from "@/components/admin/PermissionMatrix";
 import SubmitButton from "@/components/admin/SubmitButton";
-import { createUserAction } from "@/app/admin/users-actions";
+import {
+  createUserAction,
+  type CreateUserFormState,
+} from "@/app/admin/users-actions";
 
 export default function CreateUserForm() {
   const [mode, setMode] = useState<"direct" | "invite">("direct");
   const [open, setOpen] = useState(false);
+  const [dismissedError, setDismissedError] = useState<string | null>(null);
+  const [state, formAction] = useFormState(
+    createUserAction,
+    null as CreateUserFormState,
+  );
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  const error = state?.message && state.message !== dismissedError ? state.message : null;
+
+  useEffect(() => {
+    if (!error) return;
+    setOpen(true);
+    setDismissedError(null);
+    errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [error]);
 
   return (
     <div className="rounded-[24px] border border-line bg-white">
@@ -23,7 +42,10 @@ export default function CreateUserForm() {
         </div>
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            if (open && error) setDismissedError(error);
+            setOpen((value) => !value);
+          }}
           className="btn btn-primary"
         >
           {open ? "Cerrar formulario" : "Crear usuario"}
@@ -31,7 +53,25 @@ export default function CreateUserForm() {
       </div>
 
       {open ? (
-        <form action={createUserAction} className="space-y-6 p-5 sm:p-6">
+        <form action={formAction} className="space-y-6 p-5 sm:p-6">
+          {error ? (
+            <div
+              ref={errorRef}
+              role="alert"
+              className="flex items-start justify-between gap-3 rounded-2xl border border-[#f0c6c6] bg-[#fff6f6] px-4 py-3 text-[12px] font-semibold text-[#9d2323]"
+            >
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={() => setDismissedError(error)}
+                className="shrink-0 rounded-full px-1.5 text-[14px] leading-5 text-[#9d2323] transition hover:bg-[#fdeaea]"
+                aria-label="Cerrar aviso de error"
+              >
+                ×
+              </button>
+            </div>
+          ) : null}
+
           <input type="hidden" name="mode" value={mode} />
 
           <div className="flex flex-wrap gap-2">
