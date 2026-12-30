@@ -10,7 +10,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent, sortFaqs } from "@/lib/content";
+import { getAdminSiteData, sortFaqs } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +24,8 @@ export default async function AdminSitePage({
   const canFaqCreate = can(session, "faqs.create");
   const canFaqEdit = can(session, "faqs.edit");
   const canFaqDelete = can(session, "faqs.delete");
-  const content = await getContent();
-  const { settings } = content;
-  const faqs = sortFaqs(content.faqs.filter((faq) => !faq.serviceId));
+  const { settings, faqs: allFaqs } = await getAdminSiteData();
+  const faqs = sortFaqs(allFaqs);
 
   return (
     <div className="space-y-7">

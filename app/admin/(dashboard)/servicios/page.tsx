@@ -9,7 +9,7 @@ import SubmitButton from "@/components/admin/SubmitButton";
 import { ArrowRight, ExternalLink, Plus } from "@/components/icons";
 import { getServiceIcon, serviceIconOptions } from "@/components/service-icons";
 import { can, requirePermission } from "@/lib/auth";
-import { COMPANY_AUDIENCES, getContent, sortServices } from "@/lib/content";
+import { COMPANY_AUDIENCES, getAdminServicesData, sortServices } from "@/lib/content";
 import { moduleForServiceId } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
@@ -24,8 +24,8 @@ export default async function AdminServicesPage({
   const canEdit = can(session, "services.edit");
   const canPublish = can(session, "services.publish");
   const canDelete = can(session, "services.delete");
-  const content = await getContent();
-  const services = sortServices(content.services).filter(
+  const { services: allServices, categories, faqCounts } = await getAdminServicesData();
+  const services = sortServices(allServices).filter(
     (service) => !moduleForServiceId(service.id),
   );
 
@@ -111,7 +111,7 @@ export default async function AdminServicesPage({
                 </label>
                 <select id="category" name="category" className="field-input">
                   <option value="">Sin categoría</option>
-                  {content.serviceCategories.map((category) => (
+                  {categories.map((category) => (
                     <option key={category.id} value={category.name}>
                       {category.name}
                     </option>
@@ -293,7 +293,7 @@ export default async function AdminServicesPage({
         ) : (
           services.map((service) => {
           const Icon = getServiceIcon(service.icon);
-          const faqCount = content.faqs.filter((faq) => faq.serviceId === service.id).length;
+          const faqCount = faqCounts[service.id] ?? 0;
           return (
             <article
               key={service.id}

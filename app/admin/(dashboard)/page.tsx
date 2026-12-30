@@ -12,7 +12,7 @@ import {
   Users,
 } from "@/components/icons";
 import { requireAdmin } from "@/lib/auth";
-import { getContent } from "@/lib/content";
+import { getAdminDashboardData } from "@/lib/content";
 import { formatDateTime } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -23,10 +23,8 @@ export default async function AdminDashboardPage({
   searchParams?: { notice?: string; message?: string };
 }) {
   const session = await requireAdmin();
-  const content = await getContent();
+  const { counts, recentLeads } = await getAdminDashboardData();
   const can = (key: string) => session.isSuperAdmin || session.permissions.has(key);
-  const unread = content.leads.filter((lead) => lead.status === "new");
-  const published = content.posts.filter((post) => post.published);
 
   if (!session.isSuperAdmin && session.permissions.size === 0) {
     return (
@@ -63,7 +61,7 @@ export default async function AdminDashboardPage({
   const stats = [
     {
       label: "Integrantes",
-      value: content.team.length,
+      value: counts.team,
       detail: "En la sección Nosotros",
       href: "/admin/equipo",
       icon: Users,
@@ -71,7 +69,7 @@ export default async function AdminDashboardPage({
     },
     {
       label: "Marcas",
-      value: content.brands.length,
+      value: counts.brands,
       detail: "En el carrusel de la portada",
       href: "/admin/marcas",
       icon: Tag,
@@ -79,7 +77,7 @@ export default async function AdminDashboardPage({
     },
     {
       label: "Fotos de galería",
-      value: content.teamGallery.length,
+      value: counts.gallery,
       detail: "En el carrusel del equipo",
       href: "/admin/galeria",
       icon: ImageIcon,
@@ -87,15 +85,15 @@ export default async function AdminDashboardPage({
     },
     {
       label: "Artículos",
-      value: content.posts.length,
-      detail: `${published.length} publicados`,
+      value: counts.posts,
+      detail: `${counts.publishedPosts} publicados`,
       href: "/admin/blog",
       icon: FileText,
       permission: "blog.view",
     },
     {
       label: "Servicios",
-      value: content.services.length,
+      value: counts.services,
       detail: "Visibles en el sitio",
       href: "/admin/servicios",
       icon: Layers,
@@ -103,7 +101,7 @@ export default async function AdminDashboardPage({
     },
     {
       label: "Categorías",
-      value: content.serviceCategories.length,
+      value: counts.categories,
       detail: "Pestañas de servicios",
       href: "/admin/categorias",
       icon: Tag,
@@ -111,8 +109,8 @@ export default async function AdminDashboardPage({
     },
     {
       label: "Mensajes nuevos",
-      value: unread.length,
-      detail: `${content.leads.length} recibidos en total`,
+      value: counts.unreadLeads,
+      detail: `${counts.leads} recibidos en total`,
       href: "/admin/mensajes",
       icon: Inbox,
       permission: "leads.view",
@@ -173,7 +171,7 @@ export default async function AdminDashboardPage({
           </div>
 
           <div className="mt-5 divide-y divide-line">
-            {content.leads.length === 0 ? (
+            {counts.leads === 0 ? (
               <div className="rounded-2xl border border-dashed border-line bg-[#f9fcff] p-6 text-center">
                 <Inbox className="mx-auto h-7 w-7 text-[#93a8bf]" />
                 <p className="mt-2 text-[12px] font-semibold text-body">
@@ -181,7 +179,7 @@ export default async function AdminDashboardPage({
                 </p>
               </div>
             ) : (
-              content.leads.slice(0, 4).map((lead) => (
+              recentLeads.map((lead) => (
                 <div key={lead.id} className="flex gap-3 py-3.5 first:pt-0 last:pb-0">
                   <span
                     className={`mt-1 h-2 w-2 shrink-0 rounded-full ${

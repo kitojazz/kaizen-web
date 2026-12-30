@@ -11,7 +11,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent, sortTeamGallery } from "@/lib/content";
+import { getAdminGallery, sortTeamGallery } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,7 @@ export default async function AdminGalleryPage({
   const canCreate = can(session, "gallery.create");
   const canEdit = can(session, "gallery.edit");
   const canDelete = can(session, "gallery.delete");
-  const content = await getContent();
-  const images = sortTeamGallery(content.teamGallery);
+  const images = sortTeamGallery(await getAdminGallery());
 
   return (
     <div className="space-y-7">

@@ -6,7 +6,7 @@ import AdminNav from "@/components/admin/AdminNav";
 import { ExternalLink, LogOut, ShieldCheck } from "@/components/icons";
 import { logoutAction } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/auth";
-import { getContent } from "@/lib/content";
+import { getAdminUnreadLeadsCount } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -65,11 +65,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     );
   }
 
-  const content = await getContent();
   const canViewLeads = session.isSuperAdmin || session.permissions.has("leads.view");
-  const unread = canViewLeads
-    ? content.leads.filter((lead) => lead.status === "new").length
-    : 0;
+  const unread = canViewLeads ? await getAdminUnreadLeadsCount() : 0;
 
   return (
     <div className="min-h-screen bg-[#f3f7fc] lg:flex">

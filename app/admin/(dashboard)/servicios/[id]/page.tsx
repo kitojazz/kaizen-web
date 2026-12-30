@@ -18,7 +18,7 @@ import { can, requirePermission } from "@/lib/auth";
 import {
   COMPANY_AUDIENCES,
   faqsForService,
-  getContent,
+  getAdminServiceDetailData,
   sortServices,
 } from "@/lib/content";
 import { moduleForServiceId, permissionKey } from "@/lib/permissions";
@@ -45,13 +45,14 @@ export default async function AdminServiceDetailPage({
   const canFaqCreate = can(session, "faqs.create");
   const canFaqEdit = can(session, "faqs.edit");
   const canFaqDelete = can(session, "faqs.delete");
-  const content = await getContent();
-  const service = content.services.find((item) => item.id === params.id);
+  const { services: allServices, faqs: allFaqs, categories } =
+    await getAdminServiceDetailData();
+  const service = allServices.find((item) => item.id === params.id);
   if (!service) notFound();
 
-  const services = sortServices(content.services);
-  const faqs = faqsForService(content.faqs, service.id);
-  const categoryCounts = content.faqs.reduce<Record<string, number>>((acc, faq) => {
+  const services = sortServices(allServices);
+  const faqs = faqsForService(allFaqs, service.id);
+  const categoryCounts = allFaqs.reduce<Record<string, number>>((acc, faq) => {
     const key = faq.category?.trim();
     if (!key) return acc;
     acc[key] = (acc[key] ?? 0) + 1;
@@ -156,12 +157,12 @@ export default async function AdminServiceDetailPage({
               >
                 <option value="">Sin categoría</option>
                 {service.category &&
-                !content.serviceCategories.some(
+                !categories.some(
                   (category) => category.name === service.category,
                 ) ? (
                   <option value={service.category}>{service.category} (sin catálogo)</option>
                 ) : null}
-                {content.serviceCategories.map((category) => (
+                {categories.map((category) => (
                   <option key={category.id} value={category.name}>
                     {category.name}
                   </option>

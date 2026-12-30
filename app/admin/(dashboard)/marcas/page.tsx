@@ -11,7 +11,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent, sortBrands } from "@/lib/content";
+import { getAdminBrands, sortBrands } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,7 @@ export default async function AdminBrandsPage({
   const canCreate = can(session, "brands.create");
   const canEdit = can(session, "brands.edit");
   const canDelete = can(session, "brands.delete");
-  const content = await getContent();
-  const brands = sortBrands(content.brands);
+  const brands = sortBrands(await getAdminBrands());
 
   return (
     <div className="space-y-7">

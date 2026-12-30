@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPool, toIso } from "@/lib/db";
@@ -126,7 +127,7 @@ type UserRow = {
   last_seen_at: string | Date;
 };
 
-export async function getSession(): Promise<AdminSession | null> {
+export const getSession = cache(async (): Promise<AdminSession | null> => {
   const token = cookies().get(COOKIE_NAME)?.value;
   if (!token || token.length < 32) return null;
 
@@ -184,7 +185,7 @@ export async function getSession(): Promise<AdminSession | null> {
     permissions: new Set(permissionKeys),
     fullName: `${row.first_name} ${row.last_name}`.trim() || row.username,
   };
-}
+});
 
 export function can(session: AdminSession, key: PermissionKey) {
   return session.isSuperAdmin || session.permissions.has(key);

@@ -12,7 +12,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { ExternalLink, Plus, Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent, sortPosts } from "@/lib/content";
+import { getAdminPosts, sortPosts } from "@/lib/content";
 import { formatDateLong, toDatetimeLocal } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -27,8 +27,7 @@ export default async function AdminBlogPage({
   const canEdit = can(session, "blog.edit");
   const canPublish = can(session, "blog.publish");
   const canDelete = can(session, "blog.delete");
-  const content = await getContent();
-  const posts = sortPosts(content.posts);
+  const posts = sortPosts(await getAdminPosts());
   const now = toDatetimeLocal(new Date().toISOString());
 
   return (

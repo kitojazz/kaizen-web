@@ -11,7 +11,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent, sortTeam } from "@/lib/content";
+import { getAdminTeam, sortTeam } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -24,8 +24,7 @@ export default async function AdminTeamPage({
   const canCreate = can(session, "team.create");
   const canEdit = can(session, "team.edit");
   const canDelete = can(session, "team.delete");
-  const content = await getContent();
-  const team = sortTeam(content.team);
+  const team = sortTeam(await getAdminTeam());
 
   return (
     <div className="space-y-7">

@@ -6,7 +6,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent, groupFaqsByCategory, sortServices } from "@/lib/content";
+import { getAdminFaqsData, groupFaqsByCategory } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +19,10 @@ export default async function AdminFaqsPage({
   const canCreate = can(session, "faqs.create");
   const canEdit = can(session, "faqs.edit");
   const canDelete = can(session, "faqs.delete");
-  const content = await getContent();
-  const groups = groupFaqsByCategory(content.faqs);
-  const services = sortServices(content.services);
+  const { faqs, services } = await getAdminFaqsData();
+  const groups = groupFaqsByCategory(faqs);
   const categories = Array.from(
-    new Set(content.faqs.map((faq) => faq.category?.trim()).filter(Boolean)),
+    new Set(faqs.map((faq) => faq.category?.trim()).filter(Boolean)),
   );
   const categoryCounts = Object.fromEntries(
     groups.map(({ category, faqs }) => [category, faqs.length]),

@@ -9,7 +9,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Plus, Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent } from "@/lib/content";
+import { getAdminCategoriesData } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -22,12 +22,11 @@ export default async function AdminCategoriesPage({
   const canCreate = can(session, "service_categories.create");
   const canEdit = can(session, "service_categories.edit");
   const canDelete = can(session, "service_categories.delete");
-  const content = await getContent();
-  const categories = [...content.serviceCategories].sort(
+  const { categories: catalog, serviceCounts } = await getAdminCategoriesData();
+  const categories = [...catalog].sort(
     (a, b) => a.order - b.order || a.name.localeCompare(b.name),
   );
-  const countFor = (name: string) =>
-    content.services.filter((service) => service.category === name).length;
+  const countFor = (name: string) => serviceCounts[name] ?? 0;
 
   return (
     <div className="space-y-7">

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { cache } from "react";
 import type { RowDataPacket } from "mysql2/promise";
 import { getPool, toIso } from "@/lib/db";
 import type {
@@ -414,6 +415,202 @@ export async function getContent(): Promise<Content> {
     leads: leadRows.map(toLead),
   };
 }
+
+// ── Lecturas acotadas para el panel ────────────────────────────────────────
+// Cada pantalla consulta solo las tablas que necesita. `cache()` deduplica
+// dentro de un mismo request (layout + página) sin retener datos entre
+// requests: el panel sigue mostrando siempre información fresca.
+
+async function loadAdminServices(): Promise<Service[]> {
+  const pool = getPool();
+  const [serviceResult, audienceResult] = await Promise.all([
+    pool.query<Row[]>("SELECT * FROM services ORDER BY sort_order, title"),
+    pool.query<Row[]>("SELECT service_id, audience FROM service_audiences"),
+  ]);
+  const audiencesByService = new Map<string, CompanyAudience[]>();
+  for (const row of audienceResult[0]) {
+    const audience = row.audience as CompanyAudience;
+    if (audience !== "elaboradores" && audience !== "importadores") continue;
+    const key = String(row.service_id);
+    const current = audiencesByService.get(key) ?? [];
+    current.push(audience);
+    audiencesByService.set(key, current);
+  }
+  return serviceResult[0].map((row) =>
+    toService({ ...row, audiences: audiencesByService.get(row.id) ?? [] }),
+  );
+}
+
+export const getAdminUnreadLeadsCount = cache(async (): Promise<number> => {
+  const [result] = await getPool().query<Row[]>(
+    "SELECT COUNT(*) AS total FROM leads WHERE status = 'new'",
+  );
+  return Number(result[0]?.total ?? 0);
+});
+
+export const getAdminDashboardData = cache(async () => {
+  const pool = getPool();
+  const [countResult, leadResult] = await Promise.all([
+    pool.query<Row[]>(`SELECT
+        (SELECT COUNT(*) FROM team_members) AS team,
+        (SELECT COUNT(*) FROM brands) AS brands,
+        (SELECT COUNT(*) FROM team_gallery) AS gallery,
+        (SELECT COUNT(*) FROM posts) AS posts,
+        (SELECT COUNT(*) FROM posts WHERE published = 1) AS publishedPosts,
+        (SELECT COUNT(*) FROM services) AS services,
+        (SELECT COUNT(*) FROM service_categories) AS categories,
+        (SELECT COUNT(*) FROM leads) AS leads,
+        (SELECT COUNT(*) FROM leads WHERE status = 'new') AS unreadLeads`),
+    pool.query<Row[]>("SELECT * FROM leads ORDER BY created_at DESC LIMIT 4"),
+  ]);
+  const counts = countResult[0][0];
+  return {
+    counts: {
+      team: Number(counts?.team ?? 0),
+      brands: Number(counts?.brands ?? 0),
+      gallery: Number(counts?.gallery ?? 0),
+      posts: Number(counts?.posts ?? 0),
+      publishedPosts: Number(counts?.publishedPosts ?? 0),
+      services: Number(counts?.services ?? 0),
+      categories: Number(counts?.categories ?? 0),
+      leads: Number(counts?.leads ?? 0),
+      unreadLeads: Number(counts?.unreadLeads ?? 0),
+    },
+    recentLeads: leadResult[0].map(toLead),
+  };
+});
+
+export const getAdminPosts = cache(async (): Promise<BlogPost[]> => {
+  const [result] = await getPool().query<Row[]>(
+    "SELECT * FROM posts ORDER BY published_at DESC, title",
+  );
+  return result[0].map(toPost);
+});
+
+export const getAdminCategoriesData = cache(async () => {
+  const pool = getPool();
+  const [categoryResult, serviceResult] = await Promise.all([
+    pool.query<Row[]>("SELECT * FROM service_categories ORDER BY sort_order, name"),
+    pool.query<Row[]>(
+      "SELECT category, COUNT(*) AS total FROM services GROUP BY category",
+    ),
+  ]);
+  const serviceCounts: Record<string, number> = {};
+  for (const row of serviceResult[0]) {
+    serviceCounts[String(row.category ?? "")] = Number(row.total ?? 0);
+  }
+  return {
+    categories: categoryResult[0].map(toServiceCategory),
+    serviceCounts,
+  };
+});
+
+export const getAdminTeam = cache(async (): Promise<TeamMember[]> => {
+  const [result] = await getPool().query<Row[]>(
+    "SELECT * FROM team_members ORDER BY sort_order, name",
+  );
+  return result[0].map(toTeam);
+});
+
+export const getAdminFaqsData = cache(async () => {
+  const pool = getPool();
+  const [faqResult, serviceResult] = await Promise.all([
+    pool.query<Row[]>("SELECT * FROM faqs ORDER BY sort_order, question"),
+    pool.query<Row[]>("SELECT id, title FROM services ORDER BY sort_order, title"),
+  ]);
+  return {
+    faqs: faqResult[0].map(toFaq),
+    services: serviceResult[0].map((row) => ({
+      id: String(row.id),
+      title: String(row.title ?? ""),
+    })),
+  };
+});
+
+export const getAdminGallery = cache(async (): Promise<TeamGalleryImage[]> => {
+  const [result] = await getPool().query<Row[]>(
+    "SELECT * FROM team_gallery ORDER BY sort_order, id",
+  );
+  return result[0].map(toTeamGalleryImage);
+});
+
+export const getAdminHeroData = cache(async () => {
+  const pool = getPool();
+  const [heroResult, teamResult] = await Promise.all([
+    pool.query<Row[]>("SELECT id, background_image, background_alt FROM hero WHERE id = 1"),
+    pool.query<Row[]>("SELECT * FROM team_members ORDER BY sort_order, name"),
+  ]);
+  const row = heroResult[0][0];
+  return {
+    hero: {
+      backgroundImage: row?.background_image ?? "",
+      backgroundAlt: row?.background_alt ?? "",
+    },
+    team: teamResult[0].map(toTeam),
+  };
+});
+
+export const getAdminBrands = cache(async (): Promise<Brand[]> => {
+  const [result] = await getPool().query<Row[]>(
+    "SELECT * FROM brands ORDER BY sort_order, name",
+  );
+  return result[0].map(toBrand);
+});
+
+export const getAdminLeads = cache(async (): Promise<Lead[]> => {
+  const [result] = await getPool().query<Row[]>(
+    "SELECT * FROM leads ORDER BY created_at DESC",
+  );
+  return result[0].map(toLead);
+});
+
+export const getAdminServicesData = cache(async () => {
+  const pool = getPool();
+  const [categoryResult, faqResult, services] = await Promise.all([
+    pool.query<Row[]>("SELECT * FROM service_categories ORDER BY sort_order, name"),
+    pool.query<Row[]>(
+      "SELECT service_id, COUNT(*) AS total FROM faqs WHERE service_id IS NOT NULL AND service_id <> '' GROUP BY service_id",
+    ),
+    loadAdminServices(),
+  ]);
+  const faqCounts: Record<string, number> = {};
+  for (const row of faqResult[0]) {
+    faqCounts[String(row.service_id)] = Number(row.total ?? 0);
+  }
+  return {
+    services,
+    categories: categoryResult[0].map(toServiceCategory),
+    faqCounts,
+  };
+});
+
+export const getAdminServiceDetailData = cache(async () => {
+  const pool = getPool();
+  const [faqResult, categoryResult, services] = await Promise.all([
+    pool.query<Row[]>("SELECT * FROM faqs ORDER BY sort_order, question"),
+    pool.query<Row[]>("SELECT * FROM service_categories ORDER BY sort_order, name"),
+    loadAdminServices(),
+  ]);
+  return {
+    services,
+    faqs: faqResult[0].map(toFaq),
+    categories: categoryResult[0].map(toServiceCategory),
+  };
+});
+
+export const getAdminSiteData = cache(async () => {
+  const pool = getPool();
+  const [settingResult, faqResult] = await Promise.all([
+    pool.query<Row[]>("SELECT * FROM site_settings"),
+    pool.query<Row[]>(
+      "SELECT * FROM faqs WHERE service_id IS NULL OR service_id = '' ORDER BY sort_order, question",
+    ),
+  ]);
+  return {
+    settings: toSettings(settingResult[0]),
+    faqs: faqResult[0].map(toFaq),
+  };
+});
 
 export async function saveHero(hero: Hero) {
   const connection = await getPool().getConnection();

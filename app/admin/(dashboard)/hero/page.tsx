@@ -6,7 +6,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { Save } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent, sortTeam } from "@/lib/content";
+import { getAdminHeroData, sortTeam } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +18,8 @@ export default async function AdminHeroPage({
   const session = await requirePermission("hero.view", "/admin");
   const canEdit = can(session, "hero.edit");
   const canTeamEdit = can(session, "team.edit");
-  const content = await getContent();
-  const { hero } = content;
-  const team = sortTeam(content.team);
+  const { hero, team: catalog } = await getAdminHeroData();
+  const team = sortTeam(catalog);
 
   return (
     <div className="space-y-7">

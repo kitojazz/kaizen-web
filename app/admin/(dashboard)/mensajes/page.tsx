@@ -6,7 +6,7 @@ import PageHeader from "@/components/admin/PageHeader";
 import SubmitButton from "@/components/admin/SubmitButton";
 import { ArrowUpRight, CheckCircle, Inbox, Mail, Phone, WhatsApp } from "@/components/icons";
 import { can, requirePermission } from "@/lib/auth";
-import { getContent } from "@/lib/content";
+import { getAdminLeads } from "@/lib/content";
 import { formatDateTime } from "@/lib/utils";
 
 function whatsappNumber(value: string) {
@@ -27,8 +27,7 @@ export default async function AdminLeadsPage({
   const session = await requirePermission("leads.view", "/admin");
   const canEdit = can(session, "leads.edit");
   const canDelete = can(session, "leads.delete");
-  const content = await getContent();
-  const leads = [...content.leads].sort(
+  const leads = [...(await getAdminLeads())].sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
   const unread = leads.filter((lead) => lead.status === "new").length;
