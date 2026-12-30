@@ -484,7 +484,7 @@ export const getAdminPosts = cache(async (): Promise<BlogPost[]> => {
   const [result] = await getPool().query<Row[]>(
     "SELECT * FROM posts ORDER BY published_at DESC, title",
   );
-  return result[0].map(toPost);
+  return result.map(toPost);
 });
 
 export const getAdminCategoriesData = cache(async () => {
@@ -509,7 +509,7 @@ export const getAdminTeam = cache(async (): Promise<TeamMember[]> => {
   const [result] = await getPool().query<Row[]>(
     "SELECT * FROM team_members ORDER BY sort_order, name",
   );
-  return result[0].map(toTeam);
+  return result.map(toTeam);
 });
 
 export const getAdminFaqsData = cache(async () => {
@@ -531,7 +531,7 @@ export const getAdminGallery = cache(async (): Promise<TeamGalleryImage[]> => {
   const [result] = await getPool().query<Row[]>(
     "SELECT * FROM team_gallery ORDER BY sort_order, id",
   );
-  return result[0].map(toTeamGalleryImage);
+  return result.map(toTeamGalleryImage);
 });
 
 export const getAdminHeroData = cache(async () => {
@@ -554,14 +554,14 @@ export const getAdminBrands = cache(async (): Promise<Brand[]> => {
   const [result] = await getPool().query<Row[]>(
     "SELECT * FROM brands ORDER BY sort_order, name",
   );
-  return result[0].map(toBrand);
+  return result.map(toBrand);
 });
 
 export const getAdminLeads = cache(async (): Promise<Lead[]> => {
   const [result] = await getPool().query<Row[]>(
     "SELECT * FROM leads ORDER BY created_at DESC",
   );
-  return result[0].map(toLead);
+  return result.map(toLead);
 });
 
 export const getAdminServicesData = cache(async () => {

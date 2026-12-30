@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "node server.js",
     "lint": "next lint",
+    "test": "node --test tests/**/*.test.js",
     "content:export": "node db/promote-content.js export",
     "content:import": "node db/promote-content.js import"
   },
